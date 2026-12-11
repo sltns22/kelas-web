@@ -35,9 +35,9 @@ const eyebrow = settings.tagline.trim() || school.name;
 
   <Container class="pt-under-header flex min-h-[38rem] flex-col justify-end pb-36 sm:min-h-[40rem] md:justify-center lg:min-h-[46rem] lg:pb-48">
     <div class="max-w-2xl">
-      <p class="enter enter-1 flex max-w-full items-center gap-2.5 text-sm font-bold tracking-[0.12em] text-accent uppercase">
-        <span class="h-px w-8 bg-accent/70" aria-hidden="true"></span>
-        <span class="truncate">{eyebrow}</span>
+      <p class="enter enter-1 flex max-w-full items-center gap-2.5 text-sm leading-snug font-bold tracking-[0.12em] text-accent uppercase">
+        <span class="h-px w-8 shrink-0 bg-accent/70" aria-hidden="true"></span>
+        <span class="line-clamp-2">{eyebrow}</span>
       </p>
       <h1 id="hero-judul" class="enter enter-2 mt-5 font-display text-hero font-normal tracking-[-0.015em] text-white">{title}</h1>
       {subtitle && <p class="enter enter-3 mt-6 max-w-xl text-lg leading-relaxed text-white/90 sm:text-xl">{subtitle}</p>}

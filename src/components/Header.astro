@@ -131,6 +131,13 @@ const externalAttrs = (link: ContactLink) => (link.external ? { rel: 'noopener n
 
       <div class="header-chips hidden h-24 min-w-0 items-center justify-end gap-6 lg:flex xl:gap-9">
         {
+          chips.length === 0 && (
+            <p class="line-clamp-2 max-w-md text-right font-display text-lg text-base-content/70 italic">
+              {site?.settings.tagline || `Website resmi ${name}`}
+            </p>
+          )
+        }
+        {
           chips.map((chip, index) => (
             <a
               href={chip.href}
