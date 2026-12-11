@@ -167,7 +167,7 @@
 
 /* Lightbox: dialog layar penuh. */
 .lightbox::backdrop {
-  background: color-mix(in oklab, black 88%, transparent);
+  background: color-mix(in oklab, oklch(16% 0.03 266) 96%, transparent);
 }
 
 .lightbox[open] {

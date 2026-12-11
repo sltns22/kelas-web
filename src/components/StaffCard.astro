@@ -8,9 +8,10 @@ interface Props {
   /** "compact": lingkaran kecil untuk cuplikan di beranda. */
   variant?: 'card' | 'compact';
   headingLevel?: 'h2' | 'h3';
+  class?: string | undefined;
 }
 
-const { person, variant = 'card', headingLevel: Heading = 'h3' } = Astro.props;
+const { person, variant = 'card', headingLevel: Heading = 'h3', class: className } = Astro.props;
 // Warna avatar inisial tetap untuk tiap nama, dari palet tema.
 const AVATAR_TONES = [
   'bg-primary/12 text-primary',
@@ -24,7 +25,7 @@ const letters = initials(person.name);
 
 {
   variant === 'compact' ? (
-    <li class="flex flex-col items-center text-center">
+    <li class:list={['flex flex-col items-center text-center', className]}>
       <div class="size-28 overflow-hidden rounded-full ring-4 ring-base-100 shadow-md sm:size-32">
         {person.photo ? (
           <MediaImage media={person.photo} fallbackAlt={person.name} class="size-full" sizes="128px" />
