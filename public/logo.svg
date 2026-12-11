@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 197 64" role="img" aria-label="KELAS">
+  <defs>
+    <linearGradient id="kelas-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3A68D0"/>
+      <stop offset="1" stop-color="#2549A6"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#kelas-bg)"/>
+  <rect x="16.5" y="13" width="9" height="38" rx="4.5" fill="#fff"/>
+  <path d="M29.5 33.5 L44.5 48.5" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <path d="M25 35.5 C25.5 21.5 33.5 13.5 48.5 12 C47.5 27 39 35 25 35.5 Z" fill="#8BE3CB"/>
+  <g transform="translate(82 18)" color="#1D2537">
+  <g fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 0 V28 M19 0 L4 15.5 M9.6 9.6 L20 28"/>
+    <path d="M45 0 H32 V28 H45 M32 14 H43"/>
+    <path d="M54 0 V28 H66"/>
+    <path d="M71.5 28 L80.5 0 L89.5 28 M74.6 19 H86.4"/>
+    <path d="M111 4.6 C109.4 1.6 107 0 103.6 0 C99.3 0 96.3 2.5 96.3 6.9 C96.3 11 99.4 12.6 103.4 13.7 C107.7 14.8 111.4 16.3 111.4 21 C111.4 25.4 108 28 103.6 28 C100 28 97.2 26.4 95.6 23.4"/>
+  </g>
+  </g>
+</svg>

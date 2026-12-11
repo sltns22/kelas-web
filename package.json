@@ -1,0 +1,40 @@
+{
+  "name": "kelas-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Website publik sekolah untuk KELAS (Kelola Layanan dan Akademik Sekolah)",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node node_modules/astro/bin/astro.mjs dev",
+    "build": "node node_modules/astro/bin/astro.mjs build",
+    "start": "node --env-file-if-exists=.env dist/server/entry.mjs",
+    "typecheck": "node node_modules/astro/bin/astro.mjs check",
+    "lint": "eslint .",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "e2e": "node e2e/run.mjs",
+    "shots": "node e2e/shots.mjs"
+  },
+  "dependencies": {
+    "@astrojs/node": "11.2.0",
+    "astro": "7.5.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@eslint/js": "10.0.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "24.19.5",
+    "axe-core": "4.14.1",
+    "daisyui": "5.8.3",
+    "eslint": "10.16.0",
+    "eslint-plugin-astro": "3.2.3",
+    "globals": "17.15.0",
+    "playwright-core": "1.66.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0"
+  }
+}
