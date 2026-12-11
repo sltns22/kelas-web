@@ -25,7 +25,7 @@ const rendered: Rendered[] = blocks.map((block, index) => {
 });
 ---
 
-<div class:list={['prose-school', className]}>
+<div class:list={['reveal prose-school', className]}>
   {
     rendered.map((block) => {
       if (block.type === 'heading') return <h2>{block.text}</h2>;

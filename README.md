@@ -87,3 +87,7 @@ docker run --rm -p 4321:4321 -e API_URL=http://api:3000 -e SITE_URL=https://seko
 ```
 
 Image `node:24-slim`, pengguna non-root `node`, `HOST=0.0.0.0`, `PORT=4321`.
+
+## Gerakan
+
+Gerakan memakai CSS murni (tanpa JavaScript): masuk bertahap di hero dan kepala halaman, isi muncul saat digulir, bayangan kepala halaman saat digulir, transisi antarhalaman, dan menu HP yang turun halus. Semuanya mati bila pengunjung meminta gerakan dikurangi, dan halaman tetap utuh di peramban tanpa dukungan. Uji: `npm run e2e:motion`.

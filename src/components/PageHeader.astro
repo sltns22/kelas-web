@@ -37,9 +37,9 @@ const { title, eyebrow, intro, crumbs = [], size = 'default' } = Astro.props;
         <li><span aria-current="page" class="line-clamp-1 px-1 font-semibold text-base-content">{title}</span></li>
       </ul>
     </nav>
-    {eyebrow && <p class="mt-6 text-sm font-bold tracking-[0.08em] text-secondary uppercase">{eyebrow}</p>}
-    <h1 class:list={['text-display font-extrabold tracking-tight', eyebrow ? 'mt-2' : 'mt-6']}>{title}</h1>
-    {intro && <p class="mt-4 max-w-2xl text-lg leading-relaxed text-base-content/80">{intro}</p>}
+    {eyebrow && <p class="enter enter-1 mt-6 text-sm font-bold tracking-[0.08em] text-secondary uppercase">{eyebrow}</p>}
+    <h1 class:list={['enter enter-2 text-display font-extrabold tracking-tight', eyebrow ? 'mt-2' : 'mt-6']}>{title}</h1>
+    {intro && <p class="enter enter-3 mt-4 max-w-2xl text-lg leading-relaxed text-base-content/80">{intro}</p>}
     <slot />
   </Container>
 </header>

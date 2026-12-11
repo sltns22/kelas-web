@@ -19,7 +19,7 @@ const eyebrow = settings.tagline.trim() || school.name;
 <section aria-labelledby="hero-judul" class="on-dark relative isolate overflow-hidden bg-neutral text-white">
   {
     settings.heroMedia ? (
-      <MediaImage media={settings.heroMedia} class="absolute inset-0 -z-20 size-full" priority sizes="100vw" />
+      <MediaImage media={settings.heroMedia} class="settle absolute inset-0 -z-20 size-full" priority sizes="100vw" />
     ) : (
       <div class="absolute inset-0 -z-20 bg-linear-to-br from-primary via-primary to-secondary" aria-hidden="true">
         <SunMotif class="absolute -top-20 -right-24 size-[26rem] sm:size-[36rem]" />
@@ -34,13 +34,13 @@ const eyebrow = settings.tagline.trim() || school.name;
 
   <Container class="flex min-h-[36rem] flex-col justify-end pt-28 pb-24 sm:min-h-[38rem] md:justify-center md:pb-32 lg:min-h-[42rem]">
     <div class="max-w-2xl">
-      <p class="inline-flex max-w-full items-center gap-2 rounded-full bg-white/12 px-3.5 py-1.5 text-sm font-semibold text-white ring-1 ring-white/25">
+      <p class="enter enter-1 inline-flex max-w-full items-center gap-2 rounded-full bg-white/12 px-3.5 py-1.5 text-sm font-semibold text-white ring-1 ring-white/25">
         <Icon name="sun" class="size-4 text-accent" />
         <span class="truncate">{eyebrow}</span>
       </p>
-      <h1 id="hero-judul" class="mt-5 text-hero font-extrabold tracking-[-0.025em] text-white">{title}</h1>
-      {subtitle && <p class="mt-5 max-w-xl text-lg leading-relaxed text-white/90 sm:text-xl">{subtitle}</p>}
-      <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+      <h1 id="hero-judul" class="enter enter-2 mt-5 text-hero font-extrabold tracking-[-0.025em] text-white">{title}</h1>
+      {subtitle && <p class="enter enter-3 mt-5 max-w-xl text-lg leading-relaxed text-white/90 sm:text-xl">{subtitle}</p>}
+      <div class="enter enter-4 mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         {
           settings.ppdbOpen && (
             <a href="/ppdb" class="btn btn-accent btn-lg gap-2 shadow-lg">

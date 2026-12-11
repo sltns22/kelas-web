@@ -23,7 +23,7 @@ const count = `${album.photoCount} foto`;
   variant === 'overlay' ? (
     <article
       class:list={[
-        'group relative isolate flex min-h-64 overflow-hidden rounded-box bg-neutral shadow-sm has-[a:focus-visible]:ring-4 has-[a:focus-visible]:ring-primary has-[a:focus-visible]:ring-offset-2',
+        'reveal group relative isolate flex min-h-64 overflow-hidden rounded-box bg-neutral shadow-sm has-[a:focus-visible]:ring-4 has-[a:focus-visible]:ring-primary has-[a:focus-visible]:ring-offset-2',
         large && 'sm:min-h-96',
         className,
       ]}
@@ -55,7 +55,7 @@ const count = `${album.photoCount} foto`;
   ) : (
     <article
       class:list={[
-        'group card relative overflow-hidden bg-base-100 shadow-sm ring-1 ring-base-300/70 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary',
+        'reveal group card relative overflow-hidden bg-base-100 shadow-sm ring-1 ring-base-300/70 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary',
         className,
       ]}
     >

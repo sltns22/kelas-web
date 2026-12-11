@@ -16,7 +16,7 @@ const pathname = Astro.url.pathname;
 const current = (href: string) => (isActive(pathname, href) ? 'page' : undefined);
 ---
 
-<header class="no-print sticky top-0 z-40 border-b border-base-300/80 bg-base-100/95">
+<header class="site-header no-print sticky top-0 z-40 border-b border-base-300/80 bg-base-100/95">
   <Container class="flex h-16 items-center gap-3 lg:h-[4.5rem]">
     <a href="/" class="-ml-1 flex min-w-0 items-center gap-3 rounded-field py-1 pr-2 pl-1">
       <img src="/logo-mark.svg" width="40" height="40" alt="" class="size-9 lg:size-10" />
