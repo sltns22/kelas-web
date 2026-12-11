@@ -2,7 +2,7 @@ import type { AstroGlobal } from 'astro';
 import { ApiNotFoundError, ApiUnavailableError, createApiClient } from './api.ts';
 import { config } from './config.ts';
 
-export const api = createApiClient({ apiUrl: config.apiUrl, schoolSlug: config.schoolSlug });
+export const api = createApiClient({ apiUrl: config.apiUrl, schoolSlug: config.schoolSlug, internalApiKey: config.internalApiKey });
 
 const DEFAULT_POSTS_PER_PAGE = 9;
 const DEFAULT_ALBUMS_PER_PAGE = 12;

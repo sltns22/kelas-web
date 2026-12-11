@@ -9,6 +9,7 @@ describe('parseConfig', () => {
       apiUrl: 'http://127.0.0.1:3000',
       appUrl: 'http://localhost:5173',
       siteUrl: 'http://localhost:4321',
+      internalApiKey: undefined,
       listPageSize: undefined,
     });
   });

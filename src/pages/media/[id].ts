@@ -16,7 +16,10 @@ export const GET: APIRoute = async ({ params }) => {
   if (!isUuid(params.id)) return status(404);
   let upstream: Response;
   try {
-    upstream = await fetch(`${config.apiUrl}/api/public/media/${params.id}`, { signal: AbortSignal.timeout(MEDIA_TIMEOUT_MS) });
+    upstream = await fetch(`${config.apiUrl}/api/public/media/${params.id}`, {
+      headers: config.internalApiKey ? { 'x-internal-key': config.internalApiKey } : {},
+      signal: AbortSignal.timeout(MEDIA_TIMEOUT_MS),
+    });
   } catch {
     return status(503);
   }

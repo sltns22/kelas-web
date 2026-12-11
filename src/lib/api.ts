@@ -33,6 +33,7 @@ export class ApiUnavailableError extends Error {
 export interface ApiClientOptions {
   apiUrl: string;
   schoolSlug: string;
+  internalApiKey?: string | undefined;
   timeoutMs?: number;
   cache?: TtlCache<unknown>;
   fetchImpl?: typeof fetch;
@@ -53,7 +54,7 @@ export function createApiClient(options: ApiClientOptions) {
     let response: Response;
     try {
       response = await fetchImpl(`${options.apiUrl}/api${path}`, {
-        headers: { accept: 'application/json' },
+        headers: { accept: 'application/json', ...(options.internalApiKey ? { 'x-internal-key': options.internalApiKey } : {}) },
         signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (cause) {

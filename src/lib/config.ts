@@ -12,6 +12,7 @@ const configSchema = z.object({
   API_URL: httpUrl.default('http://127.0.0.1:3000'),
   APP_URL: httpUrl.default('http://localhost:5173'),
   SITE_URL: httpUrl.default('http://localhost:4321'),
+  INTERNAL_API_KEY: z.string().min(32, 'minimal 32 karakter').optional(),
   LIST_PAGE_SIZE: z.coerce.number().int().min(1).max(MAX_LIST_PAGE_SIZE).optional(),
 });
 
@@ -20,6 +21,8 @@ export interface Config {
   apiUrl: string;
   appUrl: string;
   siteUrl: string;
+  /** Kunci agar API tidak menghitung permintaan website dalam batas laju pengunjung. */
+  internalApiKey: string | undefined;
   listPageSize: number | undefined;
 }
 
@@ -43,6 +46,7 @@ export function parseConfig(env: EnvSource): Config {
     apiUrl: value.API_URL,
     appUrl: value.APP_URL,
     siteUrl: value.SITE_URL,
+    internalApiKey: value.INTERNAL_API_KEY,
     listPageSize: value.LIST_PAGE_SIZE,
   };
 }
