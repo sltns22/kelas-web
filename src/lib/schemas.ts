@@ -30,6 +30,17 @@ export const settingsSchema = z.object({
   instagramUrl: z.string(),
   youtubeUrl: z.string(),
   ppdbOpen: z.boolean(),
+  /** Opsional agar website tetap jalan dengan API versi lama. */
+  foundedYear: z.number().int().nullable().optional(),
+});
+
+/** Angka agregat beranda. Opsional: API lama tidak mengirimnya, dan pita angka tidak tampil. */
+export const homeStatsSchema = z.object({
+  students: z.number().int().nonnegative(),
+  staff: z.number().int().nonnegative(),
+  achievements: z.number().int().nonnegative(),
+  albums: z.number().int().nonnegative(),
+  posts: z.number().int().nonnegative(),
 });
 
 export const postSummarySchema = z.object({
@@ -84,6 +95,7 @@ export const homeSchema = siteInfoSchema.extend({
   posts: z.array(postSummarySchema),
   albums: z.array(albumSummarySchema),
   achievements: z.array(achievementSchema),
+  stats: homeStatsSchema.optional(),
 });
 
 const paged = <T extends z.ZodType>(item: T) =>
@@ -102,6 +114,7 @@ export type School = z.infer<typeof schoolSchema>;
 export type Settings = z.infer<typeof settingsSchema>;
 export type SiteInfo = z.infer<typeof siteInfoSchema>;
 export type Home = z.infer<typeof homeSchema>;
+export type HomeStats = z.infer<typeof homeStatsSchema>;
 export type PostSummary = z.infer<typeof postSummarySchema>;
 export type PostDetail = z.infer<typeof postDetailSchema>;
 export type AlbumSummary = z.infer<typeof albumSummarySchema>;
