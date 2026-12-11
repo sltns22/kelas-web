@@ -1,0 +1,18 @@
+---
+import ErrorPage from '../components/ErrorPage.astro';
+
+// Dipakai saat API sekolah mati atau lambat. Tidak memanggil API lagi dan tidak menampilkan rincian galat.
+const RETRY_AFTER_SECONDS = '30';
+Astro.response.status = 503;
+Astro.response.headers.set('Retry-After', RETRY_AFTER_SECONDS);
+Astro.response.headers.set('Cache-Control', 'no-store');
+---
+
+<ErrorPage
+  site={null}
+  code="Sebentar lagi"
+  title="Website sedang disiapkan"
+  message="Website sedang disiapkan, coba beberapa saat lagi. Terima kasih atas kesabaran Anda."
+  icon="sun"
+  retry
+/>

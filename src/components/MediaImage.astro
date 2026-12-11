@@ -1,0 +1,49 @@
+---
+import type { MediaRef } from '../lib/schemas.ts';
+import { mediaPath } from '../lib/seo.ts';
+import Icon from './Icon.astro';
+import type { IconName } from './icons.ts';
+
+interface Props {
+  media: MediaRef | null;
+  /** Alt bila API tidak memberi alt. Kosong berarti gambar hiasan. */
+  fallbackAlt?: string;
+  class?: string;
+  /** Gambar paling atas halaman: dimuat segera dengan prioritas tinggi. */
+  priority?: boolean;
+  sizes?: string;
+  /** Ikon pengganti bila gambar tidak ada. */
+  icon?: IconName;
+  placeholderClass?: string;
+}
+
+const { media, fallbackAlt = '', class: className, priority = false, sizes, icon = 'image', placeholderClass } = Astro.props;
+const alt = media?.alt.trim() || fallbackAlt;
+---
+
+{
+  media ? (
+    <img
+      src={mediaPath(media)}
+      width={media.width}
+      height={media.height}
+      alt={alt}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : undefined}
+      decoding="async"
+      sizes={sizes}
+      class:list={['bg-base-300/60 object-cover object-center', className]}
+    />
+  ) : (
+    <div
+      class:list={[
+        'grid place-items-center bg-linear-to-br from-primary/12 via-secondary/10 to-accent/30 text-primary/45',
+        className,
+        placeholderClass,
+      ]}
+      aria-hidden="true"
+    >
+      <Icon name={icon} class="size-10" strokeWidth={1.5} />
+    </div>
+  )
+}

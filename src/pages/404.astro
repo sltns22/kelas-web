@@ -1,0 +1,15 @@
+---
+import ErrorPage from '../components/ErrorPage.astro';
+import { siteOrNull } from '../lib/page.ts';
+
+Astro.response.status = 404;
+const site = await siteOrNull();
+---
+
+<ErrorPage
+  site={site}
+  code="Galat 404"
+  title="Halaman tidak ditemukan"
+  message="Halaman yang Anda cari tidak ada atau sudah dipindahkan. Silakan mulai lagi dari beranda."
+  icon="compass"
+/>

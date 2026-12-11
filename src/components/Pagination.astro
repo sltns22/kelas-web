@@ -1,0 +1,67 @@
+---
+import { pageWindow } from '../lib/site.ts';
+import Icon from './Icon.astro';
+
+interface Props {
+  page: number;
+  totalPages: number;
+  hrefFor: (page: number) => string;
+  label?: string;
+}
+
+const { page, totalPages, hrefFor, label = 'Halaman' } = Astro.props;
+const items = pageWindow(page, totalPages);
+const hasPrevious = page > 1;
+const hasNext = page < totalPages;
+---
+
+{
+  totalPages > 1 && (
+    <nav aria-label={label} class="mt-12 flex flex-col items-center gap-3">
+      <div class="join">
+        {hasPrevious ? (
+          <a href={hrefFor(page - 1)} class="btn join-item gap-1" rel="prev">
+            <Icon name="chevron-left" class="size-4" />
+            <span>Sebelumnya</span>
+          </a>
+        ) : (
+          <span class="btn btn-disabled join-item gap-1" aria-disabled="true" tabindex="-1" role="button">
+            <Icon name="chevron-left" class="size-4" />
+            <span>Sebelumnya</span>
+          </span>
+        )}
+        {items.map((item) =>
+          item === 'gap' ? (
+            <span class="btn btn-disabled join-item hidden sm:inline-flex" aria-hidden="true">
+              …
+            </span>
+          ) : item === page ? (
+            <a href={hrefFor(item)} class="btn btn-primary join-item hidden sm:inline-flex" aria-current="page">
+              <span class="sr-only">Halaman </span>
+              {item}
+            </a>
+          ) : (
+            <a href={hrefFor(item)} class="btn join-item hidden sm:inline-flex">
+              <span class="sr-only">Halaman </span>
+              {item}
+            </a>
+          ),
+        )}
+        {hasNext ? (
+          <a href={hrefFor(page + 1)} class="btn join-item gap-1" rel="next">
+            <span>Berikutnya</span>
+            <Icon name="chevron-right" class="size-4" />
+          </a>
+        ) : (
+          <span class="btn btn-disabled join-item gap-1" aria-disabled="true" tabindex="-1" role="button">
+            <span>Berikutnya</span>
+            <Icon name="chevron-right" class="size-4" />
+          </span>
+        )}
+      </div>
+      <p class="text-sm text-base-content/75">
+        Halaman {page} dari {totalPages}
+      </p>
+    </nav>
+  )
+}

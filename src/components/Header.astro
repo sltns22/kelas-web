@@ -1,0 +1,113 @@
+---
+import { config } from '../lib/config.ts';
+import type { SiteInfo } from '../lib/schemas.ts';
+import { isActive, levelName, MAIN_NAV } from '../lib/site.ts';
+import Container from './Container.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  site: SiteInfo | null;
+}
+
+const { site } = Astro.props;
+const name = site?.school.name ?? 'Website sekolah';
+const subtitle = site ? levelName(site.school.level) : '';
+const pathname = Astro.url.pathname;
+const current = (href: string) => (isActive(pathname, href) ? 'page' : undefined);
+---
+
+<header class="no-print sticky top-0 z-40 border-b border-base-300/80 bg-base-100/95">
+  <Container class="flex h-16 items-center gap-3 lg:h-[4.5rem]">
+    <a href="/" class="-ml-1 flex min-w-0 items-center gap-3 rounded-field py-1 pr-2 pl-1">
+      <img src="/logo-mark.svg" width="40" height="40" alt="" class="size-9 lg:size-10" />
+      <span class="min-w-0 leading-tight">
+        <span class="block truncate text-[1.0625rem] font-extrabold tracking-tight">{name}</span>
+        {subtitle && <span class="block truncate text-xs font-medium text-base-content/70">{subtitle}</span>}
+      </span>
+    </a>
+
+    <nav aria-label="Menu utama" class="ml-auto hidden lg:block">
+      <ul class="flex items-center gap-0.5 xl:gap-1">
+        {
+          MAIN_NAV.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={current(item.href)}
+                class="inline-flex min-h-11 items-center rounded-field px-3 text-[0.9375rem] font-semibold text-base-content/80 transition-colors duration-150 hover:bg-base-200 hover:text-base-content aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <a href={config.appUrl} class="btn btn-primary hidden gap-2 lg:inline-flex">
+      <Icon name="log-in" class="size-4" />
+      Masuk aplikasi
+    </a>
+
+    <details class="group ml-auto lg:hidden" data-menu>
+      <summary
+        class="btn btn-ghost btn-square size-11 list-none [&::-webkit-details-marker]:hidden"
+        aria-label="Menu"
+      >
+        <Icon name="menu" class="size-6 group-open:hidden" />
+        <Icon name="x" class="hidden size-6 group-open:block" />
+      </summary>
+      <div class="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-base-300 bg-base-100 shadow-xl">
+        <Container class="py-3">
+          <nav aria-label="Menu utama">
+            <ul class="divide-y divide-base-300/70">
+              <li>
+                <a href="/" aria-current={current('/')} class="flex min-h-12 items-center justify-between py-3 text-lg font-semibold aria-[current=page]:text-primary">
+                  Beranda <Icon name="chevron-right" class="size-5 opacity-40" />
+                </a>
+              </li>
+              {
+                MAIN_NAV.map((item) => (
+                  <li>
+                    <a
+                      href={item.href}
+                      aria-current={current(item.href)}
+                      class="flex min-h-12 items-center justify-between py-3 text-lg font-semibold aria-[current=page]:text-primary"
+                    >
+                      {item.label}
+                      <Icon name="chevron-right" class="size-5 opacity-40" />
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </nav>
+          <a href={config.appUrl} class="btn btn-primary btn-lg btn-block mt-3 mb-2 gap-2">
+            <Icon name="log-in" class="size-5" />
+            Masuk aplikasi KELAS
+          </a>
+        </Container>
+      </div>
+    </details>
+  </Container>
+</header>
+
+<script>
+  // Menu HP berupa <details>, jadi tetap bisa dibuka tanpa JavaScript. Skrip ini hanya merapikan:
+  // tutup dengan Esc, saat menekan di luar menu, dan saat layar melebar.
+  const menu = document.querySelector<HTMLDetailsElement>('details[data-menu]');
+  if (menu) {
+    const summary = menu.querySelector('summary');
+    const close = (focus: boolean) => {
+      if (!menu.open) return;
+      menu.open = false;
+      if (focus) summary?.focus();
+    };
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') close(true);
+    });
+    document.addEventListener('click', (event) => {
+      if (event.target instanceof Node && !menu.contains(event.target)) close(false);
+    });
+    matchMedia('(min-width: 64rem)').addEventListener('change', () => close(false));
+  }
+</script>

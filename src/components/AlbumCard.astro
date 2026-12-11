@@ -1,0 +1,88 @@
+---
+import { formatDate } from '../lib/format.ts';
+import type { AlbumSummary } from '../lib/schemas.ts';
+import Icon from './Icon.astro';
+import MediaImage from './MediaImage.astro';
+
+interface Props {
+  album: AlbumSummary;
+  /** "overlay": judul di atas foto (mosaik beranda). "card": foto lalu teks (halaman kegiatan). */
+  variant?: 'card' | 'overlay';
+  /** Ukuran besar untuk album pertama di mosaik. */
+  large?: boolean;
+  headingLevel?: 'h2' | 'h3';
+  class?: string;
+}
+
+const { album, variant = 'card', large = false, headingLevel: Heading = 'h3', class: className } = Astro.props;
+const href = `/kegiatan/${album.slug}`;
+const count = `${album.photoCount} foto`;
+---
+
+{
+  variant === 'overlay' ? (
+    <article
+      class:list={[
+        'group relative isolate flex min-h-64 overflow-hidden rounded-box bg-neutral shadow-sm has-[a:focus-visible]:ring-4 has-[a:focus-visible]:ring-primary has-[a:focus-visible]:ring-offset-2',
+        large && 'sm:min-h-96',
+        className,
+      ]}
+    >
+      <MediaImage
+        media={album.cover}
+        class="absolute inset-0 -z-10 size-full transition-transform duration-500 group-hover:scale-[1.04]"
+        icon="images"
+        sizes={large ? '(min-width: 1024px) 760px, 100vw' : '(min-width: 1024px) 380px, 100vw'}
+      />
+      <div class="absolute inset-0 -z-10 bg-linear-to-t from-black/80 via-black/30 to-black/0" aria-hidden="true" />
+      <span class="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1 text-sm font-semibold text-white">
+        <Icon name="images" class="size-4" />
+        {count}
+      </span>
+      <div class:list={['mt-auto w-full p-5 text-white', large && 'sm:p-8']}>
+        <p class="flex items-center gap-1.5 text-sm font-medium text-white/85">
+          <Icon name="calendar" class="size-4" />
+          {formatDate(album.eventDate)}
+        </p>
+        <Heading class:list={['mt-1 font-bold leading-snug tracking-tight', large ? 'text-2xl sm:text-3xl' : 'text-xl']}>
+          <a href={href} class="stretched-link focus-visible:outline-none">
+            {album.title}
+          </a>
+        </Heading>
+        {large && album.description && <p class="mt-2 line-clamp-2 max-w-xl text-white/85">{album.description}</p>}
+      </div>
+    </article>
+  ) : (
+    <article
+      class:list={[
+        'group card relative overflow-hidden bg-base-100 shadow-sm ring-1 ring-base-300/70 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary',
+        className,
+      ]}
+    >
+      <figure class="relative aspect-[4/3]">
+        <MediaImage
+          media={album.cover}
+          class="size-full transition-transform duration-300 group-hover:scale-[1.03]"
+          icon="images"
+          sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
+        />
+        <span class="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1 text-sm font-semibold text-white">
+          <Icon name="images" class="size-4" />
+          {count}
+        </span>
+      </figure>
+      <div class="card-body gap-2 p-5 sm:p-6">
+        <p class="flex items-center gap-1.5 text-sm text-base-content/75">
+          <Icon name="calendar" class="size-4" />
+          {formatDate(album.eventDate)}
+        </p>
+        <Heading class="line-clamp-2 text-xl leading-snug font-bold tracking-tight">
+          <a href={href} class="stretched-link focus-visible:outline-none">
+            {album.title}
+          </a>
+        </Heading>
+        {album.description && <p class="line-clamp-2 text-base-content/75">{album.description}</p>}
+      </div>
+    </article>
+  )
+}

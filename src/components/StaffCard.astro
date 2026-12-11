@@ -1,0 +1,58 @@
+---
+import { colorIndex, initials } from '../lib/format.ts';
+import type { Staff } from '../lib/schemas.ts';
+import MediaImage from './MediaImage.astro';
+
+interface Props {
+  person: Staff;
+  /** "compact": lingkaran kecil untuk cuplikan di beranda. */
+  variant?: 'card' | 'compact';
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { person, variant = 'card', headingLevel: Heading = 'h3' } = Astro.props;
+// Warna avatar inisial tetap untuk tiap nama, dari palet tema.
+const AVATAR_TONES = [
+  'bg-primary/12 text-primary',
+  'bg-secondary/14 text-secondary',
+  'bg-accent/40 text-accent-content',
+  'bg-info/12 text-info',
+];
+const tone = AVATAR_TONES[colorIndex(person.name, AVATAR_TONES.length)];
+const letters = initials(person.name);
+---
+
+{
+  variant === 'compact' ? (
+    <li class="flex flex-col items-center text-center">
+      <div class="size-28 overflow-hidden rounded-full ring-4 ring-base-100 shadow-md sm:size-32">
+        {person.photo ? (
+          <MediaImage media={person.photo} fallbackAlt={person.name} class="size-full" sizes="128px" />
+        ) : (
+          <div class:list={['grid size-full place-items-center text-3xl font-extrabold', tone]} aria-hidden="true">
+            {letters}
+          </div>
+        )}
+      </div>
+      <Heading class="mt-4 font-bold leading-snug">{person.name}</Heading>
+      <p class="text-sm font-semibold text-secondary">{person.position}</p>
+    </li>
+  ) : (
+    <li class="card overflow-hidden bg-base-100 shadow-sm ring-1 ring-base-300/70">
+      <figure class="aspect-square">
+        {person.photo ? (
+          <MediaImage media={person.photo} fallbackAlt={person.name} class="size-full" sizes="(min-width: 1024px) 280px, 50vw" />
+        ) : (
+          <div class:list={['grid size-full place-items-center text-6xl font-extrabold tracking-tight', tone]} aria-hidden="true">
+            {letters}
+          </div>
+        )}
+      </figure>
+      <div class="card-body gap-1 p-5">
+        <Heading class="text-lg leading-snug font-bold">{person.name}</Heading>
+        <p class="text-[0.9375rem] font-semibold text-secondary">{person.position}</p>
+        {person.bio && <p class="mt-2 text-[0.9375rem] leading-relaxed text-base-content/75">{person.bio}</p>}
+      </div>
+    </li>
+  )
+}

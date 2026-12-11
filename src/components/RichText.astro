@@ -1,0 +1,82 @@
+---
+/*
+ * Isi tulisan dari admin. Teks selalu di-escape oleh Astro; tidak ada HTML dari data.
+ * Baris baru di dalam paragraf menjadi <br>.
+ */
+import { parseBlocks, type Block } from '../lib/richtext.ts';
+import Icon from './Icon.astro';
+
+interface Props {
+  body: string;
+  /** "checklist": daftar biasa menjadi centang, daftar setelah judul "Cara/Langkah" menjadi langkah bernomor. */
+  variant?: 'default' | 'checklist';
+  class?: string;
+}
+
+const { body, variant = 'default', class: className } = Astro.props;
+const blocks = parseBlocks(body);
+const STEP_HEADING = /cara|langkah|alur|tahap|jadwal/i;
+
+type Rendered = Block & { steps?: boolean };
+const rendered: Rendered[] = blocks.map((block, index) => {
+  if (block.type !== 'list' || variant !== 'checklist') return block;
+  const previous = blocks[index - 1];
+  return { ...block, steps: previous?.type === 'heading' && STEP_HEADING.test(previous.text) };
+});
+---
+
+<div class:list={['prose-school', className]}>
+  {
+    rendered.map((block) => {
+      if (block.type === 'heading') return <h2>{block.text}</h2>;
+      if (block.type === 'paragraph') {
+        const lines = block.text.split('\n');
+        return (
+          <p>
+            {lines.map((line, i) => (
+              <>
+                {i > 0 && <br />}
+                {line}
+              </>
+            ))}
+          </p>
+        );
+      }
+      if (variant === 'checklist' && block.steps) {
+        return (
+          <ol class="grid gap-3">
+            {block.items.map((item, i) => (
+              <li class="flex gap-4 rounded-box bg-base-200/70 p-4">
+                <span class="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-[0.9375rem] font-bold text-primary-content">
+                  {i + 1}
+                </span>
+                <span class="pt-0.5">{item}</span>
+              </li>
+            ))}
+          </ol>
+        );
+      }
+      if (variant === 'checklist') {
+        return (
+          <ul class="grid gap-2.5" role="list">
+            {block.items.map((item) => (
+              <li class="flex gap-3">
+                <span class="mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-secondary/15 text-secondary">
+                  <Icon name="check" class="size-4" strokeWidth={2.5} />
+                </span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        );
+      }
+      return (
+        <ul>
+          {block.items.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      );
+    })
+  }
+</div>

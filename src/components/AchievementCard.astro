@@ -1,0 +1,37 @@
+---
+import type { Achievement } from '../lib/schemas.ts';
+import Badge from './Badge.astro';
+import Icon from './Icon.astro';
+import MediaImage from './MediaImage.astro';
+
+interface Props {
+  achievement: Achievement;
+  headingLevel?: 'h2' | 'h3';
+  showYear?: boolean;
+}
+
+const { achievement, headingLevel: Heading = 'h3', showYear = true } = Astro.props;
+---
+
+<li class="card h-full bg-base-100 shadow-sm ring-1 ring-base-300/70">
+  {
+    achievement.media && (
+      <figure class="aspect-[16/9]">
+        <MediaImage media={achievement.media} fallbackAlt={achievement.title} class="size-full" sizes="(min-width: 1024px) 380px, 100vw" />
+      </figure>
+    )
+  }
+  <div class="card-body gap-3 p-5 sm:p-6">
+    <div class="flex items-center justify-between gap-3">
+      <span class="grid size-12 place-items-center rounded-full bg-accent/45 text-accent-content">
+        <Icon name="trophy" class="size-6" />
+      </span>
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <Badge level={achievement.level} />
+        {showYear && <span class="text-sm font-semibold text-base-content/75">{achievement.year}</span>}
+      </div>
+    </div>
+    <Heading class="mt-1 text-lg leading-snug font-bold">{achievement.title}</Heading>
+    {achievement.description && <p class="text-[0.9375rem] text-base-content/75">{achievement.description}</p>}
+  </div>
+</li>

@@ -1,0 +1,26 @@
+---
+// Penghubung antara profil dan visi-misi: dua halaman yang dibaca berurutan.
+const tabs = [
+  { href: '/profil', label: 'Profil sekolah' },
+  { href: '/visi-misi', label: 'Visi dan misi' },
+];
+const pathname = Astro.url.pathname;
+---
+
+<nav aria-label="Tentang sekolah" class="no-print mt-8">
+  <ul class="inline-flex gap-1 rounded-full bg-base-100 p-1 shadow-sm ring-1 ring-base-300/70">
+    {
+      tabs.map((tab) => (
+        <li>
+          <a
+            href={tab.href}
+            aria-current={pathname === tab.href ? 'page' : undefined}
+            class="inline-flex min-h-11 items-center rounded-full px-5 text-[0.9375rem] font-semibold text-base-content/80 transition-colors duration-150 hover:text-base-content aria-[current=page]:bg-primary aria-[current=page]:text-primary-content"
+          >
+            {tab.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

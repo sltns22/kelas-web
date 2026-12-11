@@ -1,0 +1,36 @@
+---
+import type { PostKind } from '../lib/schemas.ts';
+import { POST_KIND_LABEL } from '../lib/site.ts';
+import Icon from './Icon.astro';
+
+type Props = { kind: PostKind; class?: string } | { level: string; class?: string };
+
+const props = Astro.props;
+
+/** Tingkat prestasi: makin luas wilayahnya, makin kuat warnanya. */
+function levelTone(level: string): string {
+  const value = level.toLowerCase();
+  if (/internasional|nasional/.test(value)) return 'badge-primary';
+  if (/provinsi/.test(value)) return 'badge-secondary';
+  if (/kabupaten|kota/.test(value)) return 'badge-info badge-soft';
+  if (/kecamatan/.test(value)) return 'badge-accent';
+  return 'badge-neutral badge-soft';
+}
+---
+
+{
+  'kind' in props ? (
+    <span
+      class:list={[
+        'badge gap-1.5 font-semibold',
+        props.kind === 'pengumuman' ? 'badge-accent' : 'badge-primary badge-soft',
+        props.class,
+      ]}
+    >
+      <Icon name={props.kind === 'pengumuman' ? 'megaphone' : 'newspaper'} class="size-3.5" />
+      {POST_KIND_LABEL[props.kind]}
+    </span>
+  ) : (
+    props.level && <span class:list={['badge font-semibold', levelTone(props.level), props.class]}>{props.level}</span>
+  )
+}

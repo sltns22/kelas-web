@@ -1,0 +1,43 @@
+---
+import { config } from '../lib/config.ts';
+import { jsonForScript } from '../lib/security.ts';
+import { absoluteUrl, DEFAULT_OG_IMAGE } from '../lib/seo.ts';
+
+export interface SeoProps {
+  title: string;
+  description: string;
+  /** Jalur kanonik termasuk query yang bermakna, misalnya "/berita?kind=pengumuman". */
+  path: string;
+  siteName: string;
+  /** Jalur gambar satu asal ("/media/<uuid>" atau "/og-image.png"). */
+  image?: string | undefined;
+  imageAlt?: string | undefined;
+  type?: 'website' | 'article' | undefined;
+  jsonLd?: Record<string, unknown>[] | undefined;
+  noindex?: boolean | undefined;
+}
+
+type Props = SeoProps;
+
+const { title, description, path, siteName, image, imageAlt, type = 'website', jsonLd = [], noindex = false } = Astro.props;
+const canonical = absoluteUrl(config.siteUrl, path);
+const imageUrl = absoluteUrl(config.siteUrl, image ?? DEFAULT_OG_IMAGE);
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex" />}
+<meta property="og:type" content={type} />
+<meta property="og:locale" content="id_ID" />
+<meta property="og:site_name" content={siteName} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={imageUrl} />
+{imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+{jsonLd.map((data) => <script type="application/ld+json" set:html={jsonForScript(data)} />)}

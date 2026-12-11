@@ -1,0 +1,136 @@
+---
+import { config } from '../lib/config.ts';
+import type { SiteInfo } from '../lib/schemas.ts';
+import { contactOf, levelName } from '../lib/site.ts';
+import Container from './Container.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  site: SiteInfo | null;
+}
+
+const { site } = Astro.props;
+const name = site?.school.name ?? 'Website sekolah';
+const contact = site ? contactOf(site.settings, site.school.name) : null;
+const year = new Date().getFullYear();
+
+const groups = [
+  {
+    title: 'Sekolah',
+    links: [
+      { href: '/profil', label: 'Profil sekolah' },
+      { href: '/visi-misi', label: 'Visi dan misi' },
+      { href: '/guru', label: 'Guru dan tenaga kependidikan' },
+      { href: '/prestasi', label: 'Prestasi' },
+    ],
+  },
+  {
+    title: 'Informasi',
+    links: [
+      { href: '/berita', label: 'Berita' },
+      { href: '/berita?kind=pengumuman', label: 'Pengumuman' },
+      { href: '/kegiatan', label: 'Kegiatan dan galeri' },
+      { href: '/ppdb', label: 'Pendaftaran murid baru' },
+    ],
+  },
+];
+const linkClass =
+  'inline-flex min-h-11 items-center py-1 text-neutral-content/85 transition-colors duration-150 hover:text-white hover:underline underline-offset-4 md:min-h-9';
+---
+
+<footer class="no-print on-dark bg-neutral text-neutral-content">
+  <Container class="py-14 lg:py-16">
+    <div class="footer gap-x-12 gap-y-10 md:footer-horizontal">
+      <aside class="max-w-sm">
+        <a href="/" class="flex items-center gap-3 rounded-field">
+          <img src="/logo-mark.svg" width="44" height="44" alt="" class="size-11" />
+          <span class="leading-tight">
+            <span class="block text-lg font-extrabold tracking-tight text-white">{name}</span>
+            {site && <span class="block text-sm text-neutral-content/75">{levelName(site.school.level)}</span>}
+          </span>
+        </a>
+        {site?.settings.tagline && <p class="mt-4 text-[0.9375rem] leading-relaxed text-neutral-content/80">{site.settings.tagline}</p>}
+        {
+          contact?.address && (
+            <p class="mt-4 flex gap-2.5 text-[0.9375rem] leading-relaxed text-neutral-content/80">
+              <Icon name="map-pin" class="mt-1 size-4 text-accent" />
+              <span>{contact.address}</span>
+            </p>
+          )
+        }
+        {
+          contact && contact.socials.length > 0 && (
+            <ul class="mt-5 flex gap-2" aria-label="Media sosial">
+              {contact.socials.map((social) => (
+                <li>
+                  <a
+                    href={social.href}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                    class="grid size-11 place-items-center rounded-full bg-white/10 transition-colors duration-150 hover:bg-white/20"
+                    aria-label={`${social.label} (tab baru)`}
+                  >
+                    <Icon name={social.icon} class="size-5" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </aside>
+
+      {
+        groups.map((group) => (
+          <nav aria-label={group.title}>
+            <h2 class="footer-title text-neutral-content/70 opacity-100">{group.title}</h2>
+            <ul class="grid gap-0.5">
+              {group.links.map((link) => (
+                <li>
+                  <a href={link.href} class={linkClass}>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+
+      <nav aria-label="Hubungi">
+        <h2 class="footer-title text-neutral-content/70 opacity-100">Hubungi</h2>
+        <ul class="grid gap-0.5">
+          {
+            contact?.channels.map((channel) => (
+              <li>
+                <a
+                  href={channel.href}
+                  class:list={[linkClass, 'gap-2.5']}
+                  {...(channel.external ? { rel: 'noopener noreferrer', target: '_blank' } : {})}
+                >
+                  <Icon name={channel.icon} class="size-4 text-accent" />
+                  <span class="break-all">{channel.value}</span>
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a href="/kontak" class:list={[linkClass, 'gap-2.5']}>
+              <Icon name="compass" class="size-4 text-accent" />
+              Semua kontak dan lokasi
+            </a>
+          </li>
+        </ul>
+        <a href={config.appUrl} class="btn btn-accent mt-4 gap-2">
+          <Icon name="log-in" class="size-4" />
+          Masuk aplikasi KELAS
+        </a>
+      </nav>
+    </div>
+  </Container>
+  <div class="border-t border-white/10">
+    <Container class="flex flex-col gap-1 py-6 text-sm text-neutral-content/70 sm:flex-row sm:items-center sm:justify-between">
+      <p>&copy; {year} {name}. Seluruh hak dilindungi.</p>
+      <p>Website sekolah dikelola dengan <span class="font-semibold text-neutral-content/90">KELAS</span>.</p>
+    </Container>
+  </div>
+</footer>

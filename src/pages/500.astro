@@ -1,0 +1,15 @@
+---
+import ErrorPage from '../components/ErrorPage.astro';
+
+// Galat tak terduga. Rincian hanya di log server.
+Astro.response.headers.set('Cache-Control', 'no-store');
+---
+
+<ErrorPage
+  site={null}
+  code="Galat 500"
+  title="Terjadi kendala"
+  message="Maaf, halaman ini belum bisa ditampilkan. Silakan coba beberapa saat lagi."
+  icon="sun"
+  retry
+/>

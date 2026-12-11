@@ -1,0 +1,13 @@
+---
+interface Props {
+  class?: string;
+  /** "narrow" untuk teks panjang (artikel, halaman tetap). */
+  size?: 'default' | 'narrow';
+}
+
+const { class: className, size = 'default' } = Astro.props;
+---
+
+<div class:list={['mx-auto w-full px-5 sm:px-6 lg:px-8', size === 'narrow' ? 'max-w-3xl' : 'max-w-[76rem]', className]}>
+  <slot />
+</div>

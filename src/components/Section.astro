@@ -1,0 +1,57 @@
+---
+import Container from './Container.astro';
+import Icon from './Icon.astro';
+
+type Tone = 'base' | 'muted' | 'mint' | 'primary';
+
+interface Props {
+  id: string;
+  title: string;
+  eyebrow?: string;
+  intro?: string;
+  tone?: Tone;
+  action?: { href: string; label: string } | undefined;
+  class?: string;
+}
+
+const { id, title, eyebrow, intro, tone = 'base', action, class: className } = Astro.props;
+const tones: Record<Tone, string> = {
+  base: 'bg-base-100',
+  muted: 'bg-base-200',
+  mint: 'bg-secondary/8',
+  primary: 'on-dark bg-primary text-primary-content',
+};
+const dark = tone === 'primary';
+const headingId = `${id}-judul`;
+---
+
+<section id={id} aria-labelledby={headingId} class:list={['py-16 sm:py-20 lg:py-24', tones[tone], className]}>
+  <Container>
+    <div class="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+      <div class="max-w-2xl">
+        {
+          eyebrow && (
+            <p class:list={['mb-2 text-sm font-bold tracking-[0.08em] uppercase', dark ? 'text-accent' : 'text-secondary']}>{eyebrow}</p>
+          )
+        }
+        <h2 id={headingId} class="text-display font-extrabold tracking-tight">{title}</h2>
+        {intro && <p class:list={['mt-3 text-lg', dark ? 'text-primary-content/85' : 'text-base-content/75']}>{intro}</p>}
+      </div>
+      {
+        action && (
+          <a
+            href={action.href}
+            class:list={[
+              'group inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-field font-bold sm:self-auto',
+              dark ? 'text-accent' : 'text-primary',
+            ]}
+          >
+            {action.label}
+            <Icon name="arrow-right" class="size-5 transition-transform duration-200 group-hover:translate-x-1" />
+          </a>
+        )
+      }
+    </div>
+    <slot />
+  </Container>
+</section>

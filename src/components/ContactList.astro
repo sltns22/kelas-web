@@ -1,0 +1,45 @@
+---
+import type { ContactLink } from '../lib/site.ts';
+import Icon from './Icon.astro';
+
+interface Props {
+  links: ContactLink[];
+  class?: string;
+}
+
+const { links, class: className } = Astro.props;
+const tones: Record<string, string> = {
+  whatsapp: 'bg-success/12 text-success',
+  phone: 'bg-primary/10 text-primary',
+  mail: 'bg-secondary/12 text-secondary',
+};
+---
+
+{
+  links.length > 0 && (
+    <ul class:list={['divide-y divide-base-300/70', className]}>
+      {links.map((link) => (
+        <li>
+          <a
+            href={link.href}
+            class="group flex min-h-16 items-center gap-4 py-3 transition-colors duration-150"
+            {...(link.external ? { rel: 'noopener noreferrer', target: '_blank' } : {})}
+          >
+            <span class:list={['grid size-11 shrink-0 place-items-center rounded-full', tones[link.icon] ?? 'bg-base-200 text-base-content']}>
+              <Icon name={link.icon} class="size-5" />
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-sm text-base-content/75">{link.label}</span>
+              <span class="block font-bold break-words group-hover:text-primary">{link.value}</span>
+            </span>
+            <Icon
+              name={link.external ? 'external-link' : 'chevron-right'}
+              class="size-5 text-base-content/40 transition-transform duration-200 group-hover:translate-x-0.5"
+            />
+            {link.external && <span class="sr-only">(membuka tab baru)</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

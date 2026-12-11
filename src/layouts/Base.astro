@@ -1,0 +1,66 @@
+---
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Seo from '../components/Seo.astro';
+import type { SiteInfo } from '../lib/schemas.ts';
+
+interface Props {
+  site: SiteInfo | null;
+  /** Judul halaman tanpa nama sekolah; kosong untuk beranda. */
+  title?: string | undefined;
+  description?: string | undefined;
+  /** Jalur kanonik. Bawaan: jalur permintaan tanpa query. */
+  path?: string | undefined;
+  image?: string | undefined;
+  imageAlt?: string | undefined;
+  type?: 'website' | 'article' | undefined;
+  jsonLd?: Record<string, unknown>[] | undefined;
+  noindex?: boolean | undefined;
+}
+
+const { site, title, description, path, image, imageAlt, type, jsonLd, noindex } = Astro.props;
+const schoolName = site?.school.name ?? 'Website sekolah';
+const tagline = site?.settings.tagline ?? '';
+const fullTitle = title ? `${title} · ${schoolName}` : tagline ? `${schoolName} · ${tagline}` : schoolName;
+const metaDescription = description || tagline || `Website resmi ${schoolName}: berita, kegiatan, guru, prestasi, dan pendaftaran murid baru.`;
+---
+
+<!doctype html>
+<html lang="id" data-theme="kelas-web">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#2f4aa8" />
+    <meta name="color-scheme" content="light" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title={`Berita ${schoolName}`} href="/feed.xml" />
+    <Seo
+      title={fullTitle}
+      description={metaDescription}
+      path={path ?? Astro.url.pathname}
+      siteName={schoolName}
+      image={image}
+      imageAlt={imageAlt}
+      type={type}
+      jsonLd={jsonLd}
+      noindex={noindex}
+    />
+  </head>
+  <body class="flex min-h-dvh flex-col bg-base-100 text-base-content">
+    <a
+      href="#isi"
+      class="no-print sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-field focus:bg-primary focus:px-4 focus:py-3 focus:font-semibold focus:text-primary-content focus:shadow-lg"
+    >
+      Lompat ke isi
+    </a>
+    <Header site={site} />
+    <main id="isi" tabindex="-1" class="flex-1 focus:outline-none">
+      <slot />
+    </main>
+    <Footer site={site} />
+  </body>
+</html>

@@ -1,0 +1,70 @@
+---
+import { config } from '../lib/config.ts';
+import type { SiteInfo } from '../lib/schemas.ts';
+import Container from './Container.astro';
+import Icon from './Icon.astro';
+import MediaImage from './MediaImage.astro';
+
+interface Props {
+  site: SiteInfo;
+}
+
+const { school, settings } = Astro.props.site;
+const title = settings.heroTitle.trim() || `Selamat datang di ${school.name}`;
+const subtitle = settings.heroSubtitle.trim();
+const eyebrow = settings.tagline.trim() || school.name;
+---
+
+<section aria-labelledby="hero-judul" class="on-dark relative isolate overflow-hidden bg-neutral text-white">
+  {
+    settings.heroMedia ? (
+      <MediaImage media={settings.heroMedia} class="absolute inset-0 -z-20 size-full" priority sizes="100vw" />
+    ) : (
+      <div class="absolute inset-0 -z-20 bg-linear-to-br from-primary via-primary to-secondary" aria-hidden="true">
+        <svg class="absolute -top-24 -right-24 size-[34rem] text-accent/30 sm:size-[44rem]" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+          <circle cx="100" cy="100" r="46" fill="currentColor" />
+          <circle cx="100" cy="100" r="70" stroke="currentColor" stroke-width="2" stroke-dasharray="2 10" />
+          <circle cx="100" cy="100" r="96" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </div>
+    )
+  }
+  <div
+    class="absolute inset-0 -z-10 bg-linear-to-t from-neutral/95 via-neutral/60 to-neutral/20 md:bg-linear-to-r md:from-neutral/90 md:via-neutral/55 md:to-neutral/0"
+    aria-hidden="true"
+  >
+  </div>
+
+  <Container class="flex min-h-[36rem] flex-col justify-end pt-28 pb-24 sm:min-h-[38rem] md:justify-center md:pb-32 lg:min-h-[42rem]">
+    <div class="max-w-2xl">
+      <p class="inline-flex max-w-full items-center gap-2 rounded-full bg-white/12 px-3.5 py-1.5 text-sm font-semibold text-white ring-1 ring-white/25">
+        <Icon name="sun" class="size-4 text-accent" />
+        <span class="truncate">{eyebrow}</span>
+      </p>
+      <h1 id="hero-judul" class="mt-5 text-hero font-extrabold tracking-[-0.025em] text-white">{title}</h1>
+      {subtitle && <p class="mt-5 max-w-xl text-lg leading-relaxed text-white/90 sm:text-xl">{subtitle}</p>}
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        {
+          settings.ppdbOpen && (
+            <a href="/ppdb" class="btn btn-accent btn-lg gap-2 shadow-lg">
+              <Icon name="graduation-cap" class="size-5" />
+              Pendaftaran murid baru
+            </a>
+          )
+        }
+        <a href={config.appUrl} class="btn btn-lg gap-2 border-white bg-white text-primary shadow-lg hover:border-white hover:bg-base-200">
+          <Icon name="log-in" class="size-5" />
+          Masuk aplikasi
+        </a>
+        {
+          !settings.ppdbOpen && (
+            <a href="/profil" class="btn btn-ghost btn-lg gap-2 text-white hover:bg-white/10">
+              Kenali sekolah kami
+              <Icon name="arrow-right" class="size-5" />
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </Container>
+</section>

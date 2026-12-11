@@ -1,0 +1,52 @@
+---
+import { formatDate, isoDate } from '../lib/format.ts';
+import type { PostSummary } from '../lib/schemas.ts';
+import Badge from './Badge.astro';
+import Icon from './Icon.astro';
+import MediaImage from './MediaImage.astro';
+
+interface Props {
+  post: PostSummary;
+  /** "featured": kartu lebar untuk berita utama di beranda. */
+  variant?: 'default' | 'featured';
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { post, variant = 'default', headingLevel: Heading = 'h3' } = Astro.props;
+const featured = variant === 'featured';
+---
+
+<article
+  class:list={[
+    'group card relative overflow-hidden bg-base-100 shadow-sm ring-1 ring-base-300/70 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary',
+    featured && 'lg:card-side',
+  ]}
+>
+  <figure class:list={['aspect-[16/10] shrink-0', featured && 'lg:aspect-auto lg:w-[56%]']}>
+    <MediaImage
+      media={post.cover}
+      class="size-full transition-transform duration-300 group-hover:scale-[1.03]"
+      icon={post.kind === 'pengumuman' ? 'megaphone' : 'newspaper'}
+      sizes={featured ? '(min-width: 1024px) 640px, 100vw' : '(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw'}
+    />
+  </figure>
+  <div class:list={['card-body gap-3 p-5 sm:p-6', featured && 'lg:justify-center lg:p-10']}>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-base-content/75">
+      <Badge kind={post.kind} />
+      {post.publishedAt && <time datetime={isoDate(post.publishedAt)}>{formatDate(post.publishedAt)}</time>}
+    </div>
+    <Heading
+      class:list={[
+        'leading-snug font-bold tracking-tight',
+        featured ? 'text-2xl lg:text-[2rem] lg:leading-tight' : 'line-clamp-3 text-xl',
+      ]}
+    >
+      <a href={`/berita/${post.slug}`} class="stretched-link focus-visible:outline-none">{post.title}</a>
+    </Heading>
+    {post.excerpt && <p class:list={['text-base-content/75', featured ? 'line-clamp-4 lg:text-lg' : 'line-clamp-3']}>{post.excerpt}</p>}
+    <p class="mt-auto inline-flex items-center gap-1.5 pt-1 text-[0.9375rem] font-bold text-primary" aria-hidden="true">
+      Baca selengkapnya
+      <Icon name="arrow-right" class="size-4 transition-transform duration-200 group-hover:translate-x-1" />
+    </p>
+  </div>
+</article>
