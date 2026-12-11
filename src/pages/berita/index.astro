@@ -1,0 +1,101 @@
+---
+import Container from '../../components/Container.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import Icon from '../../components/Icon.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Pagination from '../../components/Pagination.astro';
+import PostCard from '../../components/PostCard.astro';
+import Base from '../../layouts/Base.astro';
+import { api, load, notFound, POSTS_PER_PAGE } from '../../lib/page.ts';
+import { postKindSchema, type PostKind } from '../../lib/schemas.ts';
+import { parsePage } from '../../lib/security.ts';
+
+const params = Astro.url.searchParams;
+const kindParam = params.get('kind');
+const kindResult = kindParam === null ? null : postKindSchema.safeParse(kindParam);
+const page = parsePage(params.get('page'));
+if (page === null || (kindResult !== null && !kindResult.success)) return notFound(Astro);
+const kind: PostKind | undefined = kindResult?.success ? kindResult.data : undefined;
+
+const data = await load(Astro, () => Promise.all([api.site(), api.posts({ page, pageSize: POSTS_PER_PAGE, kind })]));
+if (data instanceof Response) return data;
+const [site, list] = data;
+const totalPages = Math.max(1, Math.ceil(list.total / POSTS_PER_PAGE));
+if (page > totalPages) return notFound(Astro);
+
+const hrefFor = (target: { kind?: PostKind | undefined; page?: number }) => {
+  const query = new URLSearchParams();
+  if (target.kind) query.set('kind', target.kind);
+  if (target.page && target.page > 1) query.set('page', String(target.page));
+  const text = query.toString();
+  return text ? `/berita?${text}` : '/berita';
+};
+
+const filters: { kind: PostKind | undefined; label: string }[] = [
+  { kind: undefined, label: 'Semua' },
+  { kind: 'berita', label: 'Berita' },
+  { kind: 'pengumuman', label: 'Pengumuman' },
+];
+const heading = kind === 'pengumuman' ? 'Pengumuman' : kind === 'berita' ? 'Berita' : 'Berita dan pengumuman';
+const title = page > 1 ? `${heading} (halaman ${page})` : heading;
+const empty =
+  kind === 'pengumuman' ? 'Belum ada pengumuman.' : kind === 'berita' ? 'Belum ada berita.' : 'Belum ada berita atau pengumuman.';
+---
+
+<Base
+  site={site}
+  title={title}
+  description={`Kabar terbaru, kegiatan, dan pengumuman resmi dari ${site.school.name}.`}
+  path={hrefFor({ kind, page })}
+>
+  <PageHeader
+    title={heading}
+    eyebrow="Kabar sekolah"
+    intro={`Kabar terbaru, cerita kegiatan, dan pengumuman resmi dari ${site.school.name}.`}
+  >
+    <nav aria-label="Saring jenis" class="mt-8">
+      <ul class="flex flex-wrap gap-2">
+        {
+          filters.map((filter) => (
+            <li>
+              <a
+                href={hrefFor({ kind: filter.kind })}
+                aria-current={filter.kind === kind ? 'page' : undefined}
+                class="inline-flex min-h-11 items-center rounded-full bg-base-100 px-5 font-semibold text-base-content/80 shadow-sm ring-1 ring-base-300/80 transition-colors duration-150 hover:text-base-content hover:ring-base-content/30 aria-[current=page]:bg-primary aria-[current=page]:text-primary-content aria-[current=page]:ring-primary"
+              >
+                {filter.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </PageHeader>
+
+  <Container class="py-12 sm:py-16">
+    {
+      list.items.length === 0 ? (
+        <EmptyState
+          title={empty}
+          icon="newspaper"
+          action={kind ? { href: '/berita', label: 'Lihat semua kabar' } : undefined}
+        />
+      ) : (
+        <>
+          <p class="mb-6 flex items-center gap-2 text-[0.9375rem] text-base-content/75">
+            <Icon name="file-text" class="size-4" />
+            {list.total} tulisan
+          </p>
+          <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {list.items.map((post) => (
+              <li class="grid">
+                <PostCard post={post} headingLevel="h2" />
+              </li>
+            ))}
+          </ul>
+          <Pagination page={page} totalPages={totalPages} hrefFor={(target) => hrefFor({ kind, page: target })} label="Halaman berita" />
+        </>
+      )
+    }
+  </Container>
+</Base>

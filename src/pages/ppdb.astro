@@ -1,0 +1,101 @@
+---
+import ContactList from '../components/ContactList.astro';
+import Container from '../components/Container.astro';
+import EmptyState from '../components/EmptyState.astro';
+import Icon from '../components/Icon.astro';
+import PageHeader from '../components/PageHeader.astro';
+import RichText from '../components/RichText.astro';
+import Base from '../layouts/Base.astro';
+import { api, load } from '../lib/page.ts';
+import { firstParagraph } from '../lib/richtext.ts';
+import { contactOf, ppdbWhatsapp } from '../lib/site.ts';
+
+const DESCRIPTION_LENGTH = 160;
+
+const data = await load(Astro, () => Promise.all([api.site(), api.page('ppdb')]));
+if (data instanceof Response) return data;
+const [site, page] = data;
+const open = site.settings.ppdbOpen;
+const contact = contactOf(site.settings, site.school.name);
+const whatsapp = ppdbWhatsapp(site.settings, site.school.name);
+const otherChannels = contact.channels.filter((channel) => channel.icon !== 'whatsapp');
+---
+
+<Base
+  site={site}
+  title={page.title}
+  description={firstParagraph(page.body, DESCRIPTION_LENGTH) || `Informasi penerimaan murid baru ${site.school.name}.`}
+>
+  <PageHeader title={page.title} eyebrow="PPDB" intro={`Informasi penerimaan murid baru ${site.school.name}.`}>
+    <div
+      class:list={[
+        'mt-6 flex max-w-2xl items-start gap-4 rounded-box p-4 ring-1 sm:items-center sm:p-5 print-plain',
+        open ? 'bg-success/10 ring-success/30' : 'bg-base-100 ring-base-300',
+      ]}
+      role="status"
+    >
+      <span class:list={['grid size-12 shrink-0 place-items-center rounded-full', open ? 'bg-success text-success-content' : 'bg-base-300 text-base-content']}>
+        <Icon name={open ? 'check-circle' : 'clock'} class="size-6" />
+      </span>
+      <div>
+        <p class="text-lg font-extrabold">{open ? 'Pendaftaran dibuka' : 'Pendaftaran belum dibuka'}</p>
+        <p class="text-[0.9375rem] text-base-content/80">
+          {open ? 'Silakan siapkan berkas dan datang ke sekolah, atau tanyakan dulu lewat WhatsApp.' : 'Jadwal pendaftaran akan diumumkan di halaman ini dan di berita sekolah.'}
+        </p>
+      </div>
+    </div>
+  </PageHeader>
+
+  <Container class="grid gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
+    <article class="print-plain max-w-[65ch]">
+      <p class="mb-6 hidden text-xl font-bold print:block">{site.school.name}: {page.title} ({open ? 'dibuka' : 'belum dibuka'})</p>
+      {page.body.trim() ? <RichText body={page.body} variant="checklist" /> : <EmptyState title="Informasi pendaftaran belum diisi." icon="file-text" />}
+    </article>
+
+    <aside class="grid content-start gap-5" aria-label="Bantuan pendaftaran">
+      <div class="on-dark card bg-primary text-primary-content shadow-lg">
+        <div class="card-body gap-3 p-6">
+          <h2 class="text-xl font-bold text-white">Ada pertanyaan?</h2>
+          <p class="text-primary-content/90">Petugas sekolah siap membantu orang tua dan wali selama jam kerja.</p>
+          {
+            whatsapp && (
+              <a href={whatsapp} rel="noopener noreferrer" target="_blank" class="btn btn-accent btn-lg mt-2 gap-2">
+                <Icon name="whatsapp" class="size-5" />
+                Tanya lewat WhatsApp
+                <span class="sr-only">(membuka tab baru)</span>
+              </a>
+            )
+          }
+          <button type="button" class="btn btn-lg no-print gap-2 border-white/50 bg-transparent text-white hover:bg-white/10" data-print hidden>
+            <Icon name="printer" class="size-5" />
+            Cetak info ini
+          </button>
+        </div>
+      </div>
+      {
+        (otherChannels.length > 0 || contact.address) && (
+          <div class="card bg-base-100 shadow-sm ring-1 ring-base-300/70">
+            <div class="card-body gap-2 p-6">
+              <h2 class="text-lg font-bold">Kontak sekolah</h2>
+              {contact.address && (
+                <p class="flex gap-2.5 text-[0.9375rem] leading-relaxed text-base-content/80">
+                  <Icon name="map-pin" class="mt-1 size-4 text-secondary" />
+                  {contact.address}
+                </p>
+              )}
+              <ContactList links={otherChannels} />
+            </div>
+          </div>
+        )
+      }
+    </aside>
+  </Container>
+</Base>
+
+<script>
+  // Tombol cetak hanya muncul bila JavaScript aktif; tanpa JS, menu cetak peramban tetap bisa dipakai.
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-print]')) {
+    button.hidden = false;
+    button.addEventListener('click', () => window.print());
+  }
+</script>

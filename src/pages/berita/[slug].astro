@@ -1,0 +1,124 @@
+---
+import Badge from '../../components/Badge.astro';
+import Container from '../../components/Container.astro';
+import Icon from '../../components/Icon.astro';
+import MediaImage from '../../components/MediaImage.astro';
+import PostCard from '../../components/PostCard.astro';
+import RichText from '../../components/RichText.astro';
+import Section from '../../components/Section.astro';
+import ShareBar from '../../components/ShareBar.astro';
+import Base from '../../layouts/Base.astro';
+import { config } from '../../lib/config.ts';
+import { formatDate, isoDate, readingMinutes } from '../../lib/format.ts';
+import { api, load, notFound } from '../../lib/page.ts';
+import { plainText, truncate } from '../../lib/richtext.ts';
+import { isSlug } from '../../lib/security.ts';
+import { absoluteUrl, mediaPath, newsArticleJsonLd } from '../../lib/seo.ts';
+import { POST_KIND_LABEL } from '../../lib/site.ts';
+
+const RELATED_COUNT = 3;
+const DESCRIPTION_LENGTH = 160;
+
+const { slug } = Astro.params;
+if (!isSlug(slug)) return notFound(Astro);
+
+const data = await load(Astro, () => Promise.all([api.site(), api.post(slug)]));
+if (data instanceof Response) return data;
+const [site, post] = data;
+
+// Berita terkait: sejenis dulu, lalu jenis lain bila kurang. Gagal memuat tidak menggagalkan artikel.
+const related = await Promise.all([
+  api.posts({ page: 1, pageSize: RELATED_COUNT + 1, kind: post.kind }),
+  api.posts({ page: 1, pageSize: RELATED_COUNT + 1 }),
+])
+  .then(([same, all]) => [...same.items, ...all.items])
+  .catch(() => [])
+  .then((items) => items.filter((item, index, list) => item.slug !== post.slug && list.findIndex((other) => other.id === item.id) === index))
+  .then((items) => items.slice(0, RELATED_COUNT));
+
+const url = absoluteUrl(config.siteUrl, `/berita/${post.slug}`);
+const minutes = readingMinutes(post.body);
+const description = post.excerpt || truncate(plainText(post.body), DESCRIPTION_LENGTH);
+---
+
+<Base
+  site={site}
+  title={post.title}
+  description={description || undefined}
+  type="article"
+  image={post.cover ? mediaPath(post.cover) : undefined}
+  imageAlt={post.cover?.alt}
+  jsonLd={[newsArticleJsonLd(post, site.school, config.siteUrl)]}
+>
+  <article>
+    <header class="relative isolate overflow-hidden bg-base-200 pt-8 pb-28 sm:pt-10 sm:pb-36">
+      <div class="bg-dots absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden="true"></div>
+      <Container size="narrow">
+        <nav aria-label="Jejak halaman" class="breadcrumbs no-print -ml-1 py-0 text-sm text-base-content/75">
+          <ul>
+            <li><a href="/" class="px-1">Beranda</a></li>
+            <li><a href="/berita" class="px-1">Berita</a></li>
+            <li><a href={`/berita?kind=${post.kind}`} class="px-1">{POST_KIND_LABEL[post.kind]}</a></li>
+          </ul>
+        </nav>
+        <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.9375rem] text-base-content/75">
+          <Badge kind={post.kind} />
+          {
+            post.publishedAt && (
+              <span class="inline-flex items-center gap-1.5">
+                <Icon name="calendar" class="size-4" />
+                <time datetime={isoDate(post.publishedAt)}>{formatDate(post.publishedAt)}</time>
+              </span>
+            )
+          }
+          <span class="inline-flex items-center gap-1.5">
+            <Icon name="clock" class="size-4" />
+            {minutes} menit baca
+          </span>
+        </div>
+        <h1 class="mt-4 text-display font-extrabold tracking-tight">{post.title}</h1>
+        {post.excerpt && <p class="mt-4 text-xl leading-relaxed text-base-content/80">{post.excerpt}</p>}
+      </Container>
+    </header>
+
+    <Container class="-mt-20 max-w-5xl sm:-mt-28">
+      <figure class="overflow-hidden rounded-box bg-base-300 shadow-xl">
+        <MediaImage
+          media={post.cover}
+          fallbackAlt={post.title}
+          class="aspect-[16/9] w-full"
+          priority
+          icon={post.kind === 'pengumuman' ? 'megaphone' : 'newspaper'}
+          sizes="(min-width: 1024px) 960px, 100vw"
+        />
+      </figure>
+    </Container>
+
+    <Container size="narrow" class="py-12 sm:py-16">
+      <div class="mx-auto max-w-[65ch]">
+        {post.body.trim() ? <RichText body={post.body} /> : <p class="text-lg text-base-content/75">{post.excerpt}</p>}
+        <div class="mt-12">
+          <ShareBar title={post.title} url={url} />
+        </div>
+        <a href="/berita" class="no-print mt-8 inline-flex min-h-11 items-center gap-2 font-bold text-primary">
+          <Icon name="arrow-left" class="size-5" />
+          Kembali ke semua berita
+        </a>
+      </div>
+    </Container>
+  </article>
+
+  {
+    related.length > 0 && (
+      <Section id="terkait" tone="muted" eyebrow="Baca juga" title="Kabar lainnya" action={{ href: '/berita', label: 'Semua berita' }}>
+        <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {related.map((item) => (
+            <li class="grid">
+              <PostCard post={item} />
+            </li>
+          ))}
+        </ul>
+      </Section>
+    )
+  }
+</Base>

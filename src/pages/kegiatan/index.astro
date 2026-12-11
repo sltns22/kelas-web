@@ -1,0 +1,52 @@
+---
+import AlbumCard from '../../components/AlbumCard.astro';
+import Container from '../../components/Container.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Pagination from '../../components/Pagination.astro';
+import Base from '../../layouts/Base.astro';
+import { ALBUMS_PER_PAGE, api, load, notFound } from '../../lib/page.ts';
+import { parsePage } from '../../lib/security.ts';
+
+const page = parsePage(Astro.url.searchParams.get('page'));
+if (page === null) return notFound(Astro);
+
+const data = await load(Astro, () => Promise.all([api.site(), api.albums({ page, pageSize: ALBUMS_PER_PAGE })]));
+if (data instanceof Response) return data;
+const [site, list] = data;
+const totalPages = Math.max(1, Math.ceil(list.total / ALBUMS_PER_PAGE));
+if (page > totalPages) return notFound(Astro);
+const hrefFor = (target: number) => (target > 1 ? `/kegiatan?page=${target}` : '/kegiatan');
+---
+
+<Base
+  site={site}
+  title={page > 1 ? `Kegiatan dan galeri (halaman ${page})` : 'Kegiatan dan galeri'}
+  description={`Album foto kegiatan murid ${site.school.name}: belajar, bermain, lomba, dan perayaan bersama.`}
+  path={hrefFor(page)}
+>
+  <PageHeader
+    title="Kegiatan dan galeri"
+    eyebrow="Kenangan kegiatan"
+    intro="Album foto kegiatan murid: belajar, bermain, lomba, dan perayaan bersama warga desa."
+  />
+
+  <Container class="py-12 sm:py-16">
+    {
+      list.items.length === 0 ? (
+        <EmptyState title="Belum ada album kegiatan." icon="images" />
+      ) : (
+        <>
+          <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {list.items.map((album) => (
+              <li class="grid">
+                <AlbumCard album={album} headingLevel="h2" />
+              </li>
+            ))}
+          </ul>
+          <Pagination page={page} totalPages={totalPages} hrefFor={hrefFor} label="Halaman kegiatan" />
+        </>
+      )
+    }
+  </Container>
+</Base>

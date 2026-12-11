@@ -1,0 +1,37 @@
+---
+import Container from '../components/Container.astro';
+import EmptyState from '../components/EmptyState.astro';
+import PageHeader from '../components/PageHeader.astro';
+import StaffCard from '../components/StaffCard.astro';
+import Base from '../layouts/Base.astro';
+import { api, load } from '../lib/page.ts';
+
+const data = await load(Astro, () => Promise.all([api.site(), api.staff()]));
+if (data instanceof Response) return data;
+const [site, staff] = data;
+---
+
+<Base
+  site={site}
+  title="Guru dan tenaga kependidikan"
+  description={`Kenali guru dan tenaga kependidikan yang mendampingi murid ${site.school.name} setiap hari.`}
+>
+  <PageHeader
+    title="Guru dan tenaga kependidikan"
+    eyebrow="Keluarga sekolah"
+    intro="Mereka yang mendampingi anak-anak belajar, bermain, dan tumbuh setiap hari."
+  />
+  <Container class="py-12 sm:py-16">
+    {
+      staff.length === 0 ? (
+        <EmptyState title="Daftar guru belum diisi." icon="users" />
+      ) : (
+        <ul class="grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
+          {staff.map((person) => (
+            <StaffCard person={person} headingLevel="h2" />
+          ))}
+        </ul>
+      )
+    }
+  </Container>
+</Base>

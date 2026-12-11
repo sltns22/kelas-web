@@ -1,0 +1,90 @@
+---
+import AboutTabs from '../components/AboutTabs.astro';
+import Container from '../components/Container.astro';
+import EmptyState from '../components/EmptyState.astro';
+import Icon from '../components/Icon.astro';
+import MediaImage from '../components/MediaImage.astro';
+import PageHeader from '../components/PageHeader.astro';
+import RichText from '../components/RichText.astro';
+import Base from '../layouts/Base.astro';
+import { api, load } from '../lib/page.ts';
+import { firstParagraph } from '../lib/richtext.ts';
+import { contactOf } from '../lib/site.ts';
+
+const DESCRIPTION_LENGTH = 160;
+
+const data = await load(Astro, () => Promise.all([api.site(), api.page('profil'), api.staff()]));
+if (data instanceof Response) return data;
+const [site, page, staff] = data;
+const principal = staff.find((person) => /kepala/i.test(person.position));
+const contact = contactOf(site.settings, site.school.name);
+const hasBody = page.body.trim() !== '';
+---
+
+<Base site={site} title={page.title} description={firstParagraph(page.body, DESCRIPTION_LENGTH) || undefined}>
+  <PageHeader title={page.title} eyebrow={site.school.name} intro={site.settings.tagline || undefined}>
+    <AboutTabs />
+  </PageHeader>
+
+  <Container class="grid gap-12 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
+    <article class="max-w-[65ch]">
+      {hasBody ? <RichText body={page.body} /> : <EmptyState title="Profil sekolah belum diisi." />}
+    </article>
+
+    <aside class="grid content-start gap-5" aria-label="Sekilas">
+      {
+        principal && (
+          <div class="card overflow-hidden bg-base-100 shadow-sm ring-1 ring-base-300/70">
+            <figure class="aspect-[4/3]">
+              <MediaImage media={principal.photo} fallbackAlt={principal.name} class="size-full" icon="users" sizes="320px" />
+            </figure>
+            <div class="card-body gap-0.5 p-5">
+              <p class="text-sm font-semibold text-secondary">{principal.position}</p>
+              <p class="text-lg font-bold leading-snug">{principal.name}</p>
+            </div>
+          </div>
+        )
+      }
+      <div class="card bg-base-200/70 ring-1 ring-base-300/70">
+        <div class="card-body gap-1 p-5">
+          <h2 class="text-base font-bold">Kenali lebih jauh</h2>
+          <ul class="mt-1 grid">
+            {
+              [
+                { href: '/visi-misi', label: 'Visi dan misi', icon: 'target' as const },
+                { href: '/guru', label: 'Guru dan tenaga kependidikan', icon: 'users' as const },
+                { href: '/prestasi', label: 'Prestasi sekolah', icon: 'trophy' as const },
+                { href: '/kegiatan', label: 'Kegiatan dan galeri', icon: 'images' as const },
+              ].map((link) => (
+                <li>
+                  <a href={link.href} class="group flex min-h-11 items-center gap-3 font-semibold hover:text-primary">
+                    <Icon name={link.icon} class="size-5 text-secondary" />
+                    <span class="flex-1">{link.label}</span>
+                    <Icon name="chevron-right" class="size-4 opacity-50 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+      {
+        contact.address && (
+          <div class="card bg-base-100 shadow-sm ring-1 ring-base-300/70">
+            <div class="card-body gap-2 p-5">
+              <h2 class="flex items-center gap-2 text-base font-bold">
+                <Icon name="map-pin" class="size-5 text-secondary" />
+                Alamat
+              </h2>
+              <p class="text-[0.9375rem] leading-relaxed text-base-content/80">{contact.address}</p>
+              <a href="/kontak" class="mt-1 inline-flex min-h-11 items-center gap-1.5 font-bold text-primary">
+                Kontak dan lokasi
+                <Icon name="arrow-right" class="size-4" />
+              </a>
+            </div>
+          </div>
+        )
+      }
+    </aside>
+  </Container>
+</Base>

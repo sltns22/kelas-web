@@ -1,0 +1,59 @@
+---
+import AchievementCard from '../components/AchievementCard.astro';
+import Container from '../components/Container.astro';
+import EmptyState from '../components/EmptyState.astro';
+import Icon from '../components/Icon.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Base from '../layouts/Base.astro';
+import { api, load } from '../lib/page.ts';
+import type { Achievement } from '../lib/schemas.ts';
+
+const data = await load(Astro, () => Promise.all([api.site(), api.achievements()]));
+if (data instanceof Response) return data;
+const [site, achievements] = data;
+
+// Dikelompokkan per tahun, terbaru dulu.
+const byYear = new Map<number, Achievement[]>();
+for (const item of [...achievements].sort((a, b) => b.year - a.year)) {
+  byYear.set(item.year, [...(byYear.get(item.year) ?? []), item]);
+}
+const years = [...byYear.entries()];
+---
+
+<Base site={site} title="Prestasi" description={`Prestasi murid dan sekolah ${site.school.name} dari tahun ke tahun.`}>
+  <PageHeader title="Prestasi" eyebrow="Kebanggaan bersama" intro="Prestasi murid dan sekolah dari tahun ke tahun. Terima kasih atas dukungan orang tua dan warga desa.">
+    {
+      achievements.length > 0 && (
+        <p class="mt-5 inline-flex items-center gap-2 rounded-full bg-accent/45 px-4 py-1.5 text-[0.9375rem] font-bold text-accent-content">
+          <Icon name="trophy" class="size-4" />
+          {achievements.length} prestasi tercatat
+        </p>
+      )
+    }
+  </PageHeader>
+  <Container class="py-12 sm:py-16">
+    {
+      years.length === 0 ? (
+        <EmptyState title="Belum ada prestasi yang ditampilkan." icon="trophy" />
+      ) : (
+        <div class="grid gap-12">
+          {years.map(([year, items]) => (
+            <section aria-labelledby={`tahun-${year}`} class="grid gap-5 lg:grid-cols-[9rem_minmax(0,1fr)] lg:gap-10">
+              <div class="lg:pt-2">
+                <h2 id={`tahun-${year}`} class="text-4xl font-extrabold tracking-tight text-primary tabular-nums lg:sticky lg:top-28">
+                  {year}
+                </h2>
+                <p class="text-sm font-semibold text-base-content/75 lg:sticky lg:top-40">{items.length} prestasi</p>
+              </div>
+              <ul class="grid gap-5 md:grid-cols-2">
+                {items.map((item) => (
+                  <AchievementCard achievement={item} showYear={false} />
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )
+    }
+  </Container>
+</Base>

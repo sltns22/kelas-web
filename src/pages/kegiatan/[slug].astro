@@ -1,0 +1,120 @@
+---
+import AlbumCard from '../../components/AlbumCard.astro';
+import Container from '../../components/Container.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import Icon from '../../components/Icon.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Section from '../../components/Section.astro';
+import Base from '../../layouts/Base.astro';
+import { formatDate } from '../../lib/format.ts';
+import { api, load, notFound } from '../../lib/page.ts';
+import { isSlug } from '../../lib/security.ts';
+import { mediaPath } from '../../lib/seo.ts';
+
+const OTHER_ALBUMS = 3;
+
+const { slug } = Astro.params;
+if (!isSlug(slug)) return notFound(Astro);
+
+const data = await load(Astro, () => Promise.all([api.site(), api.album(slug)]));
+if (data instanceof Response) return data;
+const [site, album] = data;
+const others = await api
+  .albums({ page: 1, pageSize: OTHER_ALBUMS + 1 })
+  .then((list) => list.items.filter((item) => item.slug !== album.slug).slice(0, OTHER_ALBUMS))
+  .catch(() => []);
+
+const cover = album.cover ?? album.photos[0]?.media ?? null;
+const photoLabel = (index: number, caption: string, alt: string) =>
+  `Buka foto ${index + 1} dari ${album.photos.length}${caption ? `: ${caption}` : alt ? `: ${alt}` : ''}`;
+---
+
+<Base
+  site={site}
+  title={album.title}
+  description={album.description || `Album kegiatan ${site.school.name}: ${album.title}.`}
+  image={cover ? mediaPath(cover) : undefined}
+  imageAlt={cover?.alt}
+>
+  <PageHeader title={album.title} crumbs={[{ href: '/kegiatan', label: 'Kegiatan' }]} intro={album.description || undefined}>
+    <p class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.9375rem] font-semibold text-base-content/75">
+      <span class="inline-flex items-center gap-1.5">
+        <Icon name="calendar" class="size-4" />
+        {formatDate(album.eventDate)}
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <Icon name="images" class="size-4" />
+        {album.photos.length} foto
+      </span>
+    </p>
+  </PageHeader>
+
+  <Container class="py-10 sm:py-14">
+    {
+      album.photos.length === 0 ? (
+        <EmptyState title="Foto untuk album ini belum ada." icon="images" action={{ href: '/kegiatan', label: 'Lihat album lain' }} />
+      ) : (
+        <>
+          <p class="no-print mb-5 text-[0.9375rem] text-base-content/75">Tekan foto untuk melihat lebih besar.</p>
+          <ul class="gallery-columns" data-gallery>
+            {album.photos.map((photo, index) => (
+              <li>
+                <figure>
+                  <a
+                    href={mediaPath(photo.media)}
+                    class="group relative block overflow-hidden rounded-box bg-base-300 focus-visible:outline-offset-4"
+                    data-photo
+                    data-caption={photo.caption}
+                    data-alt={photo.media.alt || photo.caption}
+                    data-width={photo.media.width}
+                    data-height={photo.media.height}
+                    aria-label={photoLabel(index, photo.caption, photo.media.alt)}
+                  >
+                    <img
+                      src={mediaPath(photo.media)}
+                      width={photo.media.width}
+                      height={photo.media.height}
+                      alt={photo.media.alt || photo.caption}
+                      loading={index < 4 ? 'eager' : 'lazy'}
+                      fetchpriority={index === 0 ? 'high' : undefined}
+                      decoding="async"
+                      sizes="(min-width: 768px) 33vw, 50vw"
+                      class="h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                    <span
+                      class="absolute right-2 bottom-2 grid size-9 place-items-center rounded-full bg-black/55 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+                      aria-hidden="true"
+                    >
+                      <Icon name="expand" class="size-4" />
+                    </span>
+                  </a>
+                  {photo.caption && <figcaption class="mt-2 px-1 text-sm leading-snug text-base-content/75">{photo.caption}</figcaption>}
+                </figure>
+              </li>
+            ))}
+          </ul>
+          <Lightbox />
+        </>
+      )
+    }
+    <a href="/kegiatan" class="no-print mt-10 inline-flex min-h-11 items-center gap-2 font-bold text-primary">
+      <Icon name="arrow-left" class="size-5" />
+      Kembali ke semua kegiatan
+    </a>
+  </Container>
+
+  {
+    others.length > 0 && (
+      <Section id="album-lain" tone="muted" eyebrow="Kenangan lainnya" title="Album kegiatan lain" action={{ href: '/kegiatan', label: 'Semua kegiatan' }}>
+        <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {others.map((item) => (
+            <li class="grid">
+              <AlbumCard album={item} />
+            </li>
+          ))}
+        </ul>
+      </Section>
+    )
+  }
+</Base>
