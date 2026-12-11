@@ -1,0 +1,44 @@
+---
+/*
+ * Pita berjalan berisi judul kegiatan dan prestasi terbaru. Dua salinan berdampingan agar putarannya
+ * mulus; salinan kedua tersembunyi dari pembaca layar. Berhenti saat disorot atau difokus, dan bisa
+ * dijeda dengan tombol (kotak centang, jadi jalan tanpa JavaScript). Gerakan dikurangi: deretan diam.
+ */
+import type { MarqueeItem } from '../lib/home.ts';
+import Icon from './Icon.astro';
+
+interface Props {
+  items: MarqueeItem[];
+  label: string;
+}
+
+const { items, label } = Astro.props;
+---
+
+<div class="marquee relative" role="region" aria-label={label}>
+  <div class="overflow-hidden">
+    <div class="marquee-track">
+      {
+        [false, true].map((copy) => (
+          <ul class:list={['marquee-group gap-x-12 gap-y-4 px-6 py-2', copy && 'marquee-copy']} aria-hidden={copy ? 'true' : undefined}>
+            {items.map((item) => (
+              <li class="flex items-center gap-3 font-display text-xl whitespace-nowrap text-white/90 lg:text-2xl">
+                <Icon name={item.icon} class="size-6 text-accent" strokeWidth={1.6} />
+                {item.text}
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+  <div class="mt-5 flex justify-center">
+    <label
+      class="marquee-toggle swap min-h-11 cursor-pointer rounded-full px-4 text-sm font-semibold text-white/85 ring-1 ring-white/30 transition-colors hover:bg-white/10 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-accent"
+    >
+      <input type="checkbox" aria-label="Jeda pita berjalan" />
+      <span class="swap-off inline-flex items-center gap-2"><Icon name="pause" class="size-4" /> Jeda</span>
+      <span class="swap-on inline-flex items-center gap-2"><Icon name="play" class="size-4" /> Putar</span>
+    </label>
+  </div>
+</div>

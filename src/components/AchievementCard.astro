@@ -13,7 +13,7 @@ interface Props {
 const { achievement, headingLevel: Heading = 'h3', showYear = true } = Astro.props;
 ---
 
-<li class="reveal card h-full bg-base-100 shadow-sm ring-1 ring-base-300/70">
+<li class="reveal card h-full bg-base-100 shadow-soft ring-1 ring-base-300/40">
   {
     achievement.media && (
       <figure class="aspect-[16/9]">
@@ -31,7 +31,7 @@ const { achievement, headingLevel: Heading = 'h3', showYear = true } = Astro.pro
         {showYear && <span class="text-sm font-semibold text-base-content/75">{achievement.year}</span>}
       </div>
     </div>
-    <Heading class="mt-1 text-lg leading-snug font-bold">{achievement.title}</Heading>
+    <Heading class="mt-1 font-display text-xl leading-snug font-bold">{achievement.title}</Heading>
     {achievement.description && <p class="text-[0.9375rem] text-base-content/75">{achievement.description}</p>}
   </div>
 </li>

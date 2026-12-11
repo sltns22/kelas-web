@@ -1,7 +1,15 @@
 ---
+/*
+ * Kepala halaman: bilah info tipis di atas pita gelap, lalu kartu putih membulat yang melayang dan menimpa
+ * bagian pertama halaman. Layar lebar: logo | chip kontak, garis, menu. Saat digulir, bilah info dan baris
+ * kontak bergulir pergi, tinggal baris menu yang lekat (lihat .site-header di global.css).
+ * HP: kartu ringkas logo + tombol menu yang selalu lekat.
+ *
+ * Ukuran tetap (dipakai CSS lekat): bilah info 44px (h-11), baris kontak 96px (h-24), garis 1px, menu 64px (h-16).
+ */
 import { config } from '../lib/config.ts';
 import type { SiteInfo } from '../lib/schemas.ts';
-import { isActive, levelName, MAIN_NAV } from '../lib/site.ts';
+import { contactOf, isActive, levelName, MAIN_NAV, type ContactLink } from '../lib/site.ts';
 import Container from './Container.astro';
 import Icon from './Icon.astro';
 
@@ -14,80 +22,225 @@ const name = site?.school.name ?? 'Website sekolah';
 const subtitle = site ? levelName(site.school.level) : '';
 const pathname = Astro.url.pathname;
 const current = (href: string) => (isActive(pathname, href) ? 'page' : undefined);
+const contact = site ? contactOf(site.settings, site.school.name) : null;
+const phone = contact?.channels.find((c) => c.icon === 'phone');
+const whatsapp = contact?.channels.find((c) => c.icon === 'whatsapp');
+
+const chips: ContactLink[] = [];
+if (phone) chips.push(phone);
+if (whatsapp) chips.push(whatsapp);
+if (contact?.address) {
+  chips.push({
+    label: 'Alamat',
+    value: contact.address,
+    href: contact.mapsUrl ?? '/kontak',
+    icon: 'map-pin',
+    external: contact.mapsUrl !== null,
+  });
+}
+const callLink = phone ?? whatsapp;
+
+const quickLinks = [
+  { href: '/berita', label: 'Berita' },
+  { href: '/berita?kind=pengumuman', label: 'Pengumuman' },
+  { href: '/ppdb', label: 'PPDB' },
+  { href: config.appUrl, label: 'Masuk aplikasi' },
+];
+const externalAttrs = (link: ContactLink) => (link.external ? { rel: 'noopener noreferrer', target: '_blank' } : {});
 ---
 
-<header class="site-header no-print sticky top-0 z-40 border-b border-base-300/80 bg-base-100/95">
-  <Container class="flex h-16 items-center gap-3 lg:h-[4.5rem]">
-    <a href="/" class="-ml-1 flex min-w-0 items-center gap-3 rounded-field py-1 pr-2 pl-1">
-      <img src="/logo-mark.svg" width="40" height="40" alt="" class="size-9 lg:size-10" />
-      <span class="min-w-0 leading-tight">
-        <span class="block truncate text-[1.0625rem] font-extrabold tracking-tight">{name}</span>
-        {subtitle && <span class="block truncate text-xs font-medium text-base-content/70">{subtitle}</span>}
-      </span>
-    </a>
-
-    <nav aria-label="Menu utama" class="ml-auto hidden lg:block">
-      <ul class="flex items-center gap-0.5 xl:gap-1">
+<header class="site-header no-print sticky top-0 z-40 -mb-[4.5rem] pt-2 lg:relative lg:-mb-[6.5625rem] lg:pt-0">
+  <div class="on-dark hidden h-[6.25rem] bg-neutral text-neutral-content lg:block">
+    <Container class="flex h-11 items-center justify-between gap-6 text-sm">
+      <p class="flex min-w-0 items-center gap-2.5 text-neutral-content/75">
         {
-          MAIN_NAV.map((item) => (
-            <li>
+          callLink ? (
+            <>
+              <span>Ada pertanyaan? Hubungi kami</span>
+              <Icon name={callLink.icon} class="size-4 text-accent" />
               <a
-                href={item.href}
-                aria-current={current(item.href)}
-                class="inline-flex min-h-11 items-center rounded-field px-3 text-[0.9375rem] font-semibold text-base-content/80 transition-colors duration-150 hover:bg-base-200 hover:text-base-content aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary"
+                href={callLink.href}
+                class="inline-flex min-h-11 items-center font-bold text-white hover:underline"
+                {...externalAttrs(callLink)}
               >
-                {item.label}
+                {callLink.value}
+                {callLink.external && <span class="sr-only"> (WhatsApp, membuka tab baru)</span>}
               </a>
-            </li>
+            </>
+          ) : (
+            <span class="truncate">{site?.settings.tagline || name}</span>
+          )
+        }
+      </p>
+      <div class="flex items-center gap-4">
+        <nav aria-label="Tautan cepat">
+          <ul class="flex items-center">
+            {
+              quickLinks.map((link, index) => (
+                <li class="flex items-center">
+                  {index > 0 && (
+                    <span class="mx-1 text-neutral-content/30" aria-hidden="true">
+                      /
+                    </span>
+                  )}
+                  <a href={link.href} class="inline-flex min-h-11 items-center px-2 text-neutral-content/80 transition-colors hover:text-white">
+                    {link.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+        {
+          contact && contact.socials.length > 0 && (
+            <ul class="flex items-center border-l border-white/15 pl-3" aria-label="Media sosial">
+              {contact.socials.map((social) => (
+                <li>
+                  <a
+                    href={social.href}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                    class="grid size-11 place-items-center text-neutral-content/80 transition-colors hover:text-white"
+                    aria-label={`${social.label} (tab baru)`}
+                  >
+                    <Icon name={social.icon} class="size-[1.125rem]" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </Container>
+  </div>
+
+  <Container class="lg:-mt-14">
+    <div
+      class="header-card relative grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-box bg-base-100 pr-2 pl-4 shadow-soft ring-1 ring-base-300/50 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:gap-x-6 lg:px-7 xl:grid-cols-[minmax(0,17.5rem)_minmax(0,1fr)] xl:gap-x-10 xl:px-9"
+    >
+      <a
+        href="/"
+        class="header-logo flex min-w-0 items-center gap-3 rounded-field py-1 pr-2 lg:row-span-2 lg:gap-3.5 lg:self-center"
+      >
+        <img src="/logo-mark.svg" width="56" height="56" alt="" class="size-10 shrink-0 lg:size-14" />
+        <span class="min-w-0 leading-tight">
+          <span class="line-clamp-2 font-display text-[1.0625rem] font-bold tracking-tight lg:text-xl">{name}</span>
+          {subtitle && <span class="mt-0.5 block truncate text-xs font-semibold tracking-[0.08em] text-warm uppercase">{subtitle}</span>}
+        </span>
+      </a>
+
+      <div class="header-chips hidden h-24 min-w-0 items-center justify-end gap-6 lg:flex xl:gap-9">
+        {
+          chips.map((chip, index) => (
+            <a
+              href={chip.href}
+              class:list={[
+                'group flex min-w-0 items-center gap-3.5',
+                chip.icon === 'map-pin' ? 'max-xl:hidden xl:max-w-[18rem]' : 'shrink-0',
+                index === 1 && chips.length === 3 && 'max-xl:hidden',
+              ]}
+              {...externalAttrs(chip)}
+            >
+              <span class="grid size-14 shrink-0 place-items-center rounded-full text-warm ring-1 ring-warm/45 transition-colors duration-200 group-hover:bg-warm group-hover:text-white">
+                <Icon name={chip.icon} class="size-6" strokeWidth={1.5} />
+              </span>
+              <span class="min-w-0 leading-snug">
+                <span class="block text-[0.8125rem] text-base-content/70 italic">{chip.label}</span>
+                <span class="line-clamp-1 font-display text-[1.0625rem] font-bold group-hover:text-primary">{chip.value}</span>
+              </span>
+              {chip.external && <span class="sr-only">(membuka tab baru)</span>}
+            </a>
           ))
         }
-      </ul>
-    </nav>
-    <a href={config.appUrl} class="btn btn-primary hidden gap-2 lg:inline-flex">
-      <Icon name="log-in" class="size-4" />
-      Masuk aplikasi
-    </a>
-
-    <details class="group ml-auto lg:hidden" data-menu>
-      <summary
-        class="btn btn-ghost btn-square size-11 list-none [&::-webkit-details-marker]:hidden"
-        aria-label="Menu"
-      >
-        <Icon name="menu" class="size-6 group-open:hidden" />
-        <Icon name="x" class="hidden size-6 group-open:block" />
-      </summary>
-      <div class="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-base-300 bg-base-100 shadow-xl">
-        <Container class="py-3">
-          <nav aria-label="Menu utama">
-            <ul class="divide-y divide-base-300/70">
-              <li>
-                <a href="/" aria-current={current('/')} class="flex min-h-12 items-center justify-between py-3 text-lg font-semibold aria-[current=page]:text-primary">
-                  Beranda <Icon name="chevron-right" class="size-5 opacity-40" />
-                </a>
-              </li>
-              {
-                MAIN_NAV.map((item) => (
-                  <li>
-                    <a
-                      href={item.href}
-                      aria-current={current(item.href)}
-                      class="flex min-h-12 items-center justify-between py-3 text-lg font-semibold aria-[current=page]:text-primary"
-                    >
-                      {item.label}
-                      <Icon name="chevron-right" class="size-5 opacity-40" />
-                    </a>
-                  </li>
-                ))
-              }
-            </ul>
-          </nav>
-          <a href={config.appUrl} class="btn btn-primary btn-lg btn-block mt-3 mb-2 gap-2">
-            <Icon name="log-in" class="size-5" />
-            Masuk aplikasi KELAS
-          </a>
-        </Container>
       </div>
-    </details>
+
+      <div class="flex h-16 min-w-0 items-center justify-end gap-3 lg:border-t lg:border-base-300/80">
+        <nav aria-label="Menu utama" class="hidden lg:block">
+          <ul class="flex items-center gap-0.5 xl:gap-1.5">
+            {
+              MAIN_NAV.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    aria-current={current(item.href)}
+                    class="relative inline-flex min-h-11 items-center px-2.5 font-display text-[1.0625rem] font-bold text-base-content/85 transition-colors duration-150 after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-accent after:transition-transform after:duration-200 hover:text-primary hover:after:scale-x-100 aria-[current=page]:text-primary aria-[current=page]:after:scale-x-100 xl:px-3 xl:after:inset-x-3"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+        <a href={config.appUrl} class="btn btn-primary ml-2 hidden gap-2 lg:inline-flex">
+          <Icon name="log-in" class="size-4" />
+          <span>Masuk<span class="max-xl:sr-only"> aplikasi</span></span>
+        </a>
+
+        <details class="group lg:hidden" data-menu>
+          <summary
+            class="btn btn-ghost btn-square size-12 list-none rounded-full [&::-webkit-details-marker]:hidden"
+            aria-label="Menu"
+          >
+            <Icon name="menu" class="size-6 group-open:hidden" />
+            <Icon name="x" class="hidden size-6 group-open:block" />
+          </summary>
+          <div class="absolute inset-x-0 top-full mt-2 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-box bg-base-100 p-2 shadow-lifted ring-1 ring-base-300/60">
+            <nav aria-label="Menu utama">
+              <ul class="grid">
+                <li>
+                  <a
+                    href="/"
+                    aria-current={current('/')}
+                    class="flex min-h-12 items-center justify-between rounded-field px-3 py-2.5 font-display text-lg font-bold hover:bg-base-200 aria-[current=page]:bg-primary/8 aria-[current=page]:text-primary"
+                  >
+                    Beranda <Icon name="chevron-right" class="size-5 opacity-40" />
+                  </a>
+                </li>
+                {
+                  MAIN_NAV.map((item) => (
+                    <li>
+                      <a
+                        href={item.href}
+                        aria-current={current(item.href)}
+                        class="flex min-h-12 items-center justify-between rounded-field px-3 py-2.5 font-display text-lg font-bold hover:bg-base-200 aria-[current=page]:bg-primary/8 aria-[current=page]:text-primary"
+                      >
+                        {item.label}
+                        <Icon name="chevron-right" class="size-5 opacity-40" />
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </nav>
+            {
+              chips.length > 0 && (
+                <ul class="mt-2 grid gap-1 border-t border-base-300/80 pt-2" aria-label="Kontak sekolah">
+                  {chips.map((chip) => (
+                    <li>
+                      <a href={chip.href} class="flex min-h-12 items-center gap-3 rounded-field px-3 py-2 hover:bg-base-200" {...externalAttrs(chip)}>
+                        <span class="grid size-10 shrink-0 place-items-center rounded-full text-warm ring-1 ring-warm/45">
+                          <Icon name={chip.icon} class="size-5" strokeWidth={1.6} />
+                        </span>
+                        <span class="min-w-0 leading-snug">
+                          <span class="block text-xs text-base-content/70 italic">{chip.label}</span>
+                          <span class="line-clamp-2 font-semibold">{chip.value}</span>
+                        </span>
+                        {chip.external && <span class="sr-only">(membuka tab baru)</span>}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )
+            }
+            <a href={config.appUrl} class="btn btn-primary btn-lg btn-block mt-2 gap-2">
+              <Icon name="log-in" class="size-5" />
+              Masuk aplikasi KELAS
+            </a>
+          </div>
+        </details>
+      </div>
+    </div>
   </Container>
 </header>
 

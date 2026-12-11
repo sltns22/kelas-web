@@ -29,9 +29,10 @@ const hrefFor = (target: number) => (target > 1 ? `/kegiatan?page=${target}` : '
     title="Kegiatan dan galeri"
     eyebrow="Kenangan kegiatan"
     intro="Album foto kegiatan murid: belajar, bermain, lomba, dan perayaan bersama warga desa."
+    icon="kite"
   />
 
-  <Container class="py-12 sm:py-16">
+  <Container class="pt-24 pb-16 sm:pt-28 lg:pt-32 lg:pb-20">
     {
       list.items.length === 0 ? (
         <EmptyState title="Belum ada album kegiatan." icon="images" />

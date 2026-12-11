@@ -1,0 +1,22 @@
+---
+// Bulatan ikon yang duduk di tengah lengkung bawah sebuah pita, menjadi pembuka bagian berikutnya.
+import Icon from './Icon.astro';
+import type { IconName } from './icons.ts';
+
+interface Props {
+  icon: IconName;
+  class?: string;
+}
+
+const { icon, class: className } = Astro.props;
+---
+
+<span
+  class:list={[
+    'absolute bottom-0 left-1/2 z-10 grid size-20 -translate-x-1/2 translate-y-1/2 place-items-center rounded-full bg-base-100 text-primary shadow-soft sm:size-24 lg:size-28',
+    className,
+  ]}
+  aria-hidden="true"
+>
+  <Icon name={icon} class="size-9 sm:size-10 lg:size-12" strokeWidth={1.4} />
+</span>

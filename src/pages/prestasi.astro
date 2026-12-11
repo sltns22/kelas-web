@@ -21,7 +21,12 @@ const years = [...byYear.entries()];
 ---
 
 <Base site={site} title="Prestasi" description={`Prestasi murid dan sekolah ${site.school.name} dari tahun ke tahun.`}>
-  <PageHeader title="Prestasi" eyebrow="Kebanggaan bersama" intro="Prestasi murid dan sekolah dari tahun ke tahun. Terima kasih atas dukungan orang tua dan warga desa.">
+  <PageHeader
+    title="Prestasi"
+    eyebrow="Kebanggaan bersama"
+    intro="Prestasi murid dan sekolah dari tahun ke tahun. Terima kasih atas dukungan orang tua dan warga desa."
+    icon="trophy"
+  >
     {
       achievements.length > 0 && (
         <p class="mt-5 inline-flex items-center gap-2 rounded-full bg-accent/45 px-4 py-1.5 text-[0.9375rem] font-bold text-accent-content">
@@ -31,7 +36,7 @@ const years = [...byYear.entries()];
       )
     }
   </PageHeader>
-  <Container class="py-12 sm:py-16">
+  <Container class="pt-24 pb-16 sm:pt-28 lg:pt-32 lg:pb-20">
     {
       years.length === 0 ? (
         <EmptyState title="Belum ada prestasi yang ditampilkan." icon="trophy" />

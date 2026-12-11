@@ -39,7 +39,7 @@ const letters = initials(person.name);
       <p class="text-sm font-semibold text-secondary">{person.position}</p>
     </li>
   ) : (
-    <li class="reveal card overflow-hidden bg-base-100 shadow-sm ring-1 ring-base-300/70">
+    <li class="reveal card overflow-hidden bg-base-100 shadow-soft ring-1 ring-base-300/40">
       <figure class="aspect-square">
         {person.photo ? (
           <MediaImage media={person.photo} fallbackAlt={person.name} class="size-full" sizes="(min-width: 1024px) 280px, 50vw" />
@@ -50,8 +50,8 @@ const letters = initials(person.name);
         )}
       </figure>
       <div class="card-body gap-1 p-5">
-        <Heading class="text-lg leading-snug font-bold">{person.name}</Heading>
-        <p class="text-[0.9375rem] font-semibold text-secondary">{person.position}</p>
+        <Heading class="font-display text-xl leading-snug font-bold">{person.name}</Heading>
+        <p class="text-[0.9375rem] font-semibold text-warm">{person.position}</p>
         {person.bio && <p class="mt-2 text-[0.9375rem] leading-relaxed text-base-content/75">{person.bio}</p>}
       </div>
     </li>

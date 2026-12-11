@@ -5,7 +5,6 @@ import EmptyState from '../components/EmptyState.astro';
 import Icon from '../components/Icon.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Base from '../layouts/Base.astro';
-import { config } from '../lib/config.ts';
 import { api, load } from '../lib/page.ts';
 import { contactOf } from '../lib/site.ts';
 
@@ -17,16 +16,21 @@ const hasAny = contact.address !== '' || contact.channels.length > 0 || contact.
 ---
 
 <Base site={site} title="Kontak dan lokasi" description={`Alamat, telepon, WhatsApp, dan email ${site.school.name}.`}>
-  <PageHeader title="Kontak dan lokasi" eyebrow="Hubungi kami" intro="Orang tua, calon orang tua murid, alumni, dan warga desa dipersilakan menghubungi atau berkunjung ke sekolah." />
+  <PageHeader
+    title="Kontak dan lokasi"
+    eyebrow="Hubungi kami"
+    intro="Orang tua, calon orang tua murid, alumni, dan warga desa dipersilakan menghubungi atau berkunjung ke sekolah."
+    icon="map-pin"
+  />
 
-  <Container class="py-12 sm:py-16">
+  <Container class="pt-24 pb-16 sm:pt-28 lg:pt-32 lg:pb-20">
     {
       !hasAny ? (
         <EmptyState title="Informasi kontak belum diisi." icon="phone" />
       ) : (
         <div class="grid items-start gap-6 lg:grid-cols-2">
           {contact.address && (
-            <section aria-labelledby="alamat-judul" class="card overflow-hidden bg-base-100 shadow-sm ring-1 ring-base-300/70">
+            <section aria-labelledby="alamat-judul" class="card overflow-hidden bg-base-100 shadow-soft ring-1 ring-base-300/40">
               <div class="relative isolate grid h-40 place-items-center overflow-hidden bg-secondary/10 sm:h-48" aria-hidden="true">
                 <div class="bg-dots absolute inset-0 -z-10" />
                 <span class="grid size-16 place-items-center rounded-full bg-base-100 text-secondary shadow-lg ring-8 ring-secondary/15">
@@ -34,7 +38,7 @@ const hasAny = contact.address !== '' || contact.channels.length > 0 || contact.
                 </span>
               </div>
               <div class="card-body gap-3 p-6 sm:p-8">
-                <h2 id="alamat-judul" class="text-xl font-bold">
+                <h2 id="alamat-judul" class="font-display text-2xl font-bold">
                   Alamat sekolah
                 </h2>
                 <p class="text-lg leading-relaxed">{contact.address}</p>
@@ -50,9 +54,9 @@ const hasAny = contact.address !== '' || contact.channels.length > 0 || contact.
           )}
           <div class="grid content-start gap-6">
             {contact.channels.length > 0 && (
-              <section aria-labelledby="hubungi-judul" class="card bg-base-100 shadow-sm ring-1 ring-base-300/70">
+              <section aria-labelledby="hubungi-judul" class="card bg-base-100 shadow-soft ring-1 ring-base-300/40">
                 <div class="card-body p-6 sm:p-8">
-                  <h2 id="hubungi-judul" class="text-xl font-bold">
+                  <h2 id="hubungi-judul" class="font-display text-2xl font-bold">
                     Telepon, WhatsApp, dan email
                   </h2>
                   <ContactList links={contact.channels} class="mt-2" />
@@ -60,9 +64,9 @@ const hasAny = contact.address !== '' || contact.channels.length > 0 || contact.
               </section>
             )}
             {contact.socials.length > 0 && (
-              <section aria-labelledby="sosial-judul" class="card bg-base-100 shadow-sm ring-1 ring-base-300/70">
+              <section aria-labelledby="sosial-judul" class="card bg-base-100 shadow-soft ring-1 ring-base-300/40">
                 <div class="card-body p-6 sm:p-8">
-                  <h2 id="sosial-judul" class="text-xl font-bold">
+                  <h2 id="sosial-judul" class="font-display text-2xl font-bold">
                     Media sosial
                   </h2>
                   <ContactList links={contact.socials} class="mt-2" />
@@ -74,16 +78,5 @@ const hasAny = contact.address !== '' || contact.channels.length > 0 || contact.
       )
     }
 
-    <div class="on-dark mt-6 flex flex-col gap-5 rounded-box bg-neutral p-6 text-neutral-content sm:flex-row sm:items-center sm:p-8">
-      <img src="/logo-mark.svg" width="56" height="56" alt="" class="size-14 shrink-0" loading="lazy" decoding="async" />
-      <div class="flex-1">
-        <h2 class="text-xl font-bold text-white">Sudah menjadi orang tua murid?</h2>
-        <p class="mt-1 text-neutral-content/80">Absensi, nilai, jadwal, dan pesan dari wali kelas ada di aplikasi KELAS.</p>
-      </div>
-      <a href={config.appUrl} class="btn btn-accent gap-2">
-        <Icon name="log-in" class="size-4" />
-        Masuk aplikasi
-      </a>
-    </div>
   </Container>
 </Base>

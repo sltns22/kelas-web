@@ -37,8 +37,8 @@ const photoLabel = (index: number, caption: string, alt: string) =>
   image={cover ? mediaPath(cover) : undefined}
   imageAlt={cover?.alt}
 >
-  <PageHeader title={album.title} crumbs={[{ href: '/kegiatan', label: 'Kegiatan' }]} intro={album.description || undefined}>
-    <p class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.9375rem] font-semibold text-base-content/75">
+  <PageHeader title={album.title} crumbs={[{ href: '/kegiatan', label: 'Kegiatan' }]} intro={album.description || undefined} icon="images">
+    <p class="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[0.9375rem] font-semibold text-base-content/75">
       <span class="inline-flex items-center gap-1.5">
         <Icon name="calendar" class="size-4" />
         {formatDate(album.eventDate)}
@@ -50,7 +50,7 @@ const photoLabel = (index: number, caption: string, alt: string) =>
     </p>
   </PageHeader>
 
-  <Container class="py-10 sm:py-14">
+  <Container class="pt-24 pb-14 sm:pt-28 lg:pt-32">
     {
       album.photos.length === 0 ? (
         <EmptyState title="Foto untuk album ini belum ada." icon="images" action={{ href: '/kegiatan', label: 'Lihat album lain' }} />
@@ -106,7 +106,15 @@ const photoLabel = (index: number, caption: string, alt: string) =>
 
   {
     others.length > 0 && (
-      <Section id="album-lain" tone="muted" eyebrow="Kenangan lainnya" title="Album kegiatan lain" action={{ href: '/kegiatan', label: 'Semua kegiatan' }}>
+      <Section
+        id="album-lain"
+        icon="kite"
+        title="Album kegiatan lain"
+        highlight="kegiatan lain"
+        intro="Kenangan lain dari murid-murid kami."
+        action={{ href: '/kegiatan', label: 'Semua kegiatan' }}
+        class="border-t border-base-300/70"
+      >
         <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {others.map((item) => (
             <li class="grid">

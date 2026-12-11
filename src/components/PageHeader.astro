@@ -1,5 +1,12 @@
 ---
+/*
+ * Kepala halaman dalam: pita krem bertitik di bawah kartu kepala halaman yang melayang, judul serif di
+ * tengah, lalu lengkung bawah dengan bulatan ikon di tengahnya sebagai pembuka isi halaman.
+ */
+import ArcBadge from './ArcBadge.astro';
 import Container from './Container.astro';
+import Curve from './Curve.astro';
+import type { IconName } from './icons.ts';
 
 interface Crumb {
   href: string;
@@ -13,17 +20,22 @@ interface Props {
   /** Jejak di atas judul. Beranda selalu menjadi yang pertama. */
   crumbs?: Crumb[];
   size?: 'default' | 'narrow';
+  /** Ikon di bulatan pada lengkung bawah. */
+  icon?: IconName;
 }
 
-const { title, eyebrow, intro, crumbs = [], size = 'default' } = Astro.props;
+const { title, eyebrow, intro, crumbs = [], size = 'default', icon = 'sprout' } = Astro.props;
 ---
 
-<header class="relative isolate overflow-hidden border-b border-base-300/70 bg-base-200">
-  <div class="bg-dots absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden="true"></div>
-  <div class="absolute -top-28 -right-20 -z-10 size-72 rounded-full bg-accent/35 blur-3xl" aria-hidden="true"></div>
-  <Container size={size} class="pt-8 pb-12 sm:pt-10 sm:pb-16">
-    <nav aria-label="Jejak halaman" class="breadcrumbs no-print -ml-1 max-w-full py-0 text-sm text-base-content/75">
-      <ul>
+<header class="pt-under-header relative isolate bg-base-200 pb-24 sm:pb-28 lg:pb-36">
+  <div class="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+    <div class="bg-dots absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"></div>
+    <div class="absolute top-24 -right-24 size-80 rounded-full bg-accent/30 blur-3xl"></div>
+    <div class="absolute bottom-10 -left-28 size-72 rounded-full bg-secondary/12 blur-3xl"></div>
+  </div>
+  <Container size={size} class="relative z-10 flex flex-col items-center text-center">
+    <nav aria-label="Jejak halaman" class="breadcrumbs no-print max-w-full py-0 text-sm text-base-content/75">
+      <ul class="justify-center">
         <li><a href="/" class="px-1">Beranda</a></li>
         {
           crumbs.map((crumb) => (
@@ -37,9 +49,19 @@ const { title, eyebrow, intro, crumbs = [], size = 'default' } = Astro.props;
         <li><span aria-current="page" class="line-clamp-1 px-1 font-semibold text-base-content">{title}</span></li>
       </ul>
     </nav>
-    {eyebrow && <p class="enter enter-1 mt-6 text-sm font-bold tracking-[0.08em] text-secondary uppercase">{eyebrow}</p>}
-    <h1 class:list={['enter enter-2 text-display font-extrabold tracking-tight', eyebrow ? 'mt-2' : 'mt-6']}>{title}</h1>
-    {intro && <p class="enter enter-3 mt-4 max-w-2xl text-lg leading-relaxed text-base-content/80">{intro}</p>}
+    {
+      eyebrow && (
+        <p class="enter enter-1 mt-7 flex max-w-full items-center gap-3 text-sm font-bold tracking-[0.12em] text-warm uppercase">
+          <span class="h-px w-6 bg-warm/50" aria-hidden="true" />
+          <span class="line-clamp-1">{eyebrow}</span>
+          <span class="h-px w-6 bg-warm/50" aria-hidden="true" />
+        </p>
+      )
+    }
+    <h1 class:list={['enter enter-2 max-w-4xl font-display text-display font-normal tracking-[-0.01em]', eyebrow ? 'mt-3' : 'mt-7']}>{title}</h1>
+    {intro && <p class="enter enter-3 mt-5 max-w-2xl text-lg leading-relaxed text-base-content/80">{intro}</p>}
     <slot />
   </Container>
+  <Curve position="bottom" fill="fill-base-100" />
+  <ArcBadge icon={icon} />
 </header>

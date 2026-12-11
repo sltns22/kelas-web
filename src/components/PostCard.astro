@@ -18,7 +18,7 @@ const featured = variant === 'featured';
 
 <article
   class:list={[
-    'reveal group card relative overflow-hidden bg-base-100 shadow-sm ring-1 ring-base-300/70 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary',
+    'reveal group card relative h-full overflow-hidden bg-base-100 shadow-soft ring-1 ring-base-300/40 transition duration-200 motion-safe:hover:-translate-y-1.5 hover:shadow-lifted has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary',
     featured && 'lg:card-side',
   ]}
 >
@@ -37,8 +37,8 @@ const featured = variant === 'featured';
     </div>
     <Heading
       class:list={[
-        'leading-snug font-bold tracking-tight',
-        featured ? 'text-2xl lg:text-[2rem] lg:leading-tight' : 'line-clamp-3 text-xl',
+        'font-display leading-snug font-bold',
+        featured ? 'text-2xl lg:text-[2.125rem] lg:leading-tight' : 'line-clamp-3 text-[1.375rem]',
       ]}
     >
       <a href={`/berita/${post.slug}`} class="stretched-link focus-visible:outline-none">{post.title}</a>

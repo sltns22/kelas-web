@@ -51,7 +51,7 @@ const description = post.excerpt || truncate(plainText(post.body), DESCRIPTION_L
   jsonLd={[newsArticleJsonLd(post, site.school, config.siteUrl)]}
 >
   <article>
-    <header class="relative isolate overflow-hidden bg-base-200 pt-8 pb-28 sm:pt-10 sm:pb-36">
+    <header class="pt-under-header relative isolate overflow-hidden bg-base-200 pb-28 sm:pb-36">
       <div class="bg-dots absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden="true"></div>
       <Container size="narrow">
         <nav aria-label="Jejak halaman" class="breadcrumbs no-print -ml-1 py-0 text-sm text-base-content/75">
@@ -76,13 +76,13 @@ const description = post.excerpt || truncate(plainText(post.body), DESCRIPTION_L
             {minutes} menit baca
           </span>
         </div>
-        <h1 class="mt-4 text-display font-extrabold tracking-tight">{post.title}</h1>
+        <h1 class="mt-4 font-display text-display font-normal tracking-[-0.01em]">{post.title}</h1>
         {post.excerpt && <p class="mt-4 text-xl leading-relaxed text-base-content/80">{post.excerpt}</p>}
       </Container>
     </header>
 
     <Container class="relative z-10 -mt-20 max-w-5xl sm:-mt-28">
-      <figure class="overflow-hidden rounded-box bg-base-300 shadow-xl">
+      <figure class="overflow-hidden rounded-box bg-base-300 shadow-lifted">
         <MediaImage
           media={post.cover}
           fallbackAlt={post.title}
@@ -110,7 +110,15 @@ const description = post.excerpt || truncate(plainText(post.body), DESCRIPTION_L
 
   {
     related.length > 0 && (
-      <Section id="terkait" tone="muted" eyebrow="Baca juga" title="Kabar lainnya" action={{ href: '/berita', label: 'Semua berita' }}>
+      <Section
+        id="terkait"
+        icon="newspaper"
+        title="Kabar lainnya dari sekolah"
+        highlight="lainnya"
+        intro="Baca juga cerita dan pengumuman terbaru."
+        action={{ href: '/berita', label: 'Semua berita' }}
+        class="border-t border-base-300/70"
+      >
         <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {related.map((item) => (
             <li class="grid">

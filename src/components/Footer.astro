@@ -4,6 +4,8 @@ import type { SiteInfo } from '../lib/schemas.ts';
 import { contactOf, levelName } from '../lib/site.ts';
 import Container from './Container.astro';
 import Icon from './Icon.astro';
+import MediaImage from './MediaImage.astro';
+import SunMotif from './SunMotif.astro';
 
 interface Props {
   site: SiteInfo | null;
@@ -13,6 +15,9 @@ const { site } = Astro.props;
 const name = site?.school.name ?? 'Website sekolah';
 const contact = site ? contactOf(site.settings, site.school.name) : null;
 const year = new Date().getFullYear();
+const heroMedia = site?.settings.heroMedia ?? null;
+const ctaWhatsapp = contact?.channels.find((c) => c.icon === 'whatsapp');
+const ctaPhone = contact?.channels.find((c) => c.icon === 'phone');
 
 const groups = [
   {
@@ -38,14 +43,68 @@ const linkClass =
   'inline-flex min-h-11 items-center py-1 leading-snug text-neutral-content/85 transition-colors duration-150 hover:text-white hover:underline underline-offset-4 lg:min-h-9';
 ---
 
+<!-- Pita ajakan: separuh di atas latar halaman, separuh di atas kaki halaman (gradasi berbatas tajam di 50%). -->
+<div class="no-print relative bg-linear-to-b from-base-100 from-50% to-neutral to-50% pt-6">
+  <Container>
+    <section
+      aria-labelledby="ajakan-judul"
+      class="relative isolate grid items-center gap-6 overflow-hidden rounded-box bg-accent px-6 py-8 text-accent-content shadow-lifted sm:px-10 md:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-10 lg:py-10"
+    >
+      <SunMotif rings class="absolute -right-16 -bottom-24 size-72 opacity-60" />
+      <div class="relative size-24 shrink-0 overflow-hidden rounded-full bg-accent-content/10 ring-4 ring-white/70 sm:size-28 lg:size-32">
+        {
+          heroMedia ? (
+            <MediaImage media={heroMedia} class="size-full" sizes="128px" />
+          ) : (
+            <div class="grid size-full place-items-center" aria-hidden="true">
+              <img src="/logo-mark.svg" width="64" height="64" alt="" class="size-16" loading="lazy" decoding="async" />
+            </div>
+          )
+        }
+      </div>
+      <div>
+        <h2 id="ajakan-judul" class="font-display text-[1.75rem] leading-tight font-normal sm:text-3xl">
+          Ada pertanyaan? <span class="font-bold">Hubungi kami</span>
+        </h2>
+        <p class="mt-2 max-w-xl text-accent-content/85">
+          Orang tua dan warga dipersilakan bertanya. Orang tua murid juga bisa memantau anak di aplikasi KELAS.
+        </p>
+      </div>
+      <div class="flex flex-col gap-3 sm:flex-row md:col-span-2 lg:col-span-1 lg:flex-col xl:flex-row">
+        {
+          ctaWhatsapp && (
+            <a href={ctaWhatsapp.href} rel="noopener noreferrer" target="_blank" class="btn btn-lg gap-2 border-white bg-white text-accent-content shadow-md hover:border-white hover:bg-base-200">
+              <Icon name="whatsapp" class="size-5" />
+              WhatsApp
+              <span class="sr-only">(membuka tab baru)</span>
+            </a>
+          )
+        }
+        {
+          ctaPhone && (
+            <a href={ctaPhone.href} class="btn btn-lg gap-2 border-white bg-white text-accent-content shadow-md hover:border-white hover:bg-base-200">
+              <Icon name="phone" class="size-5" />
+              Telepon
+            </a>
+          )
+        }
+        <a href={config.appUrl} class="btn btn-lg btn-neutral gap-2 shadow-md">
+          <Icon name="log-in" class="size-5" />
+          Masuk aplikasi
+        </a>
+      </div>
+    </section>
+  </Container>
+</div>
+
 <footer class="no-print on-dark bg-neutral text-neutral-content">
-  <Container class="py-14 lg:py-16">
+  <Container class="pt-14 pb-14 lg:pt-16 lg:pb-16">
     <div class="grid grid-cols-2 gap-x-6 gap-y-10 text-[0.9375rem] lg:grid-cols-[1.5fr_1fr_1fr_1.3fr] lg:gap-x-10">
       <aside class="col-span-2 max-w-sm lg:col-span-1">
         <a href="/" class="flex items-center gap-3 rounded-field">
           <img src="/logo-mark.svg" width="44" height="44" alt="" class="size-11" />
           <span class="leading-tight">
-            <span class="block text-lg font-extrabold tracking-tight text-white">{name}</span>
+            <span class="block font-display text-xl font-bold tracking-tight text-white">{name}</span>
             {site && <span class="block text-sm text-neutral-content/75">{levelName(site.school.level)}</span>}
           </span>
         </a>

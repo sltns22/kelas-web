@@ -1,0 +1,36 @@
+---
+/*
+ * Pembatas melengkung antarbagian: busur lebar dengan satu lapis bayangan tipis di belakangnya.
+ * "bottom": diletakkan di dasar bagian gelap/berwarna, warnanya warna bagian berikutnya; bidang di atas
+ * menggembung turun di tengah. "top": di puncak bagian, warnanya warna bagian sebelumnya; bidang di bawah
+ * menggembung naik di tengah. SVG sebagai elemen, jadi patuh CSP tanpa gaya sisipan.
+ */
+interface Props {
+  position: 'top' | 'bottom';
+  /** Kelas isi warna, misalnya "fill-base-100". */
+  fill: string;
+  class?: string;
+}
+
+const { position, fill, class: className } = Astro.props;
+const bottom = position === 'bottom';
+// viewBox 1440 x 120. Lengkung utama dan lapis tipis yang sedikit lebih tinggi untuk kesan berlapis.
+const main = bottom ? 'M0 24C380 128 1060 128 1440 24V120H0Z' : 'M0 96C380 -8 1060 -8 1440 96V0H0Z';
+const layer = bottom ? 'M0 0C380 118 1060 118 1440 0V120H0Z' : 'M0 120C380 2 1060 2 1440 120V0H0Z';
+---
+
+<svg
+  class:list={[
+    'pointer-events-none absolute inset-x-0 z-0 block h-10 w-full sm:h-16 lg:h-24',
+    bottom ? '-bottom-px' : '-top-px',
+    fill,
+    className,
+  ]}
+  viewBox="0 0 1440 120"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d={layer} opacity="0.35"></path>
+  <path d={main}></path>
+</svg>

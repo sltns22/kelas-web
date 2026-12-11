@@ -2,6 +2,7 @@
 import { config } from '../lib/config.ts';
 import type { SiteInfo } from '../lib/schemas.ts';
 import Container from './Container.astro';
+import Curve from './Curve.astro';
 import Icon from './Icon.astro';
 import MediaImage from './MediaImage.astro';
 import SunMotif from './SunMotif.astro';
@@ -22,29 +23,29 @@ const eyebrow = settings.tagline.trim() || school.name;
       <MediaImage media={settings.heroMedia} class="settle absolute inset-0 -z-20 size-full" priority sizes="100vw" />
     ) : (
       <div class="absolute inset-0 -z-20 bg-linear-to-br from-primary via-primary to-secondary" aria-hidden="true">
-        <SunMotif class="absolute -top-20 -right-24 size-[26rem] sm:size-[36rem]" />
+        <SunMotif class="absolute top-24 -right-24 size-[26rem] sm:size-[36rem] lg:top-32" />
       </div>
     )
   }
   <div
-    class="absolute inset-0 -z-10 bg-linear-to-t from-neutral/95 via-neutral/60 to-neutral/20 md:bg-linear-to-r md:from-neutral/90 md:via-neutral/55 md:to-neutral/0"
+    class="absolute inset-0 -z-10 bg-linear-to-t from-neutral/95 via-neutral/65 to-neutral/30 md:bg-linear-to-r md:from-neutral/90 md:via-neutral/60 md:to-neutral/10"
     aria-hidden="true"
   >
   </div>
 
-  <Container class="flex min-h-[36rem] flex-col justify-end pt-28 pb-24 sm:min-h-[38rem] md:justify-center md:pb-32 lg:min-h-[42rem]">
+  <Container class="pt-under-header flex min-h-[38rem] flex-col justify-end pb-36 sm:min-h-[40rem] md:justify-center lg:min-h-[46rem] lg:pb-48">
     <div class="max-w-2xl">
-      <p class="enter enter-1 inline-flex max-w-full items-center gap-2 rounded-full bg-white/12 px-3.5 py-1.5 text-sm font-semibold text-white ring-1 ring-white/25">
-        <Icon name="sun" class="size-4 text-accent" />
+      <p class="enter enter-1 flex max-w-full items-center gap-2.5 text-sm font-bold tracking-[0.12em] text-accent uppercase">
+        <span class="h-px w-8 bg-accent/70" aria-hidden="true"></span>
         <span class="truncate">{eyebrow}</span>
       </p>
-      <h1 id="hero-judul" class="enter enter-2 mt-5 text-hero font-extrabold tracking-[-0.025em] text-white">{title}</h1>
-      {subtitle && <p class="enter enter-3 mt-5 max-w-xl text-lg leading-relaxed text-white/90 sm:text-xl">{subtitle}</p>}
-      <div class="enter enter-4 mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+      <h1 id="hero-judul" class="enter enter-2 mt-5 font-display text-hero font-normal tracking-[-0.015em] text-white">{title}</h1>
+      {subtitle && <p class="enter enter-3 mt-6 max-w-xl text-lg leading-relaxed text-white/90 sm:text-xl">{subtitle}</p>}
+      <div class="enter enter-4 mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         {
           settings.ppdbOpen && (
             <a href="/ppdb" class="btn btn-accent btn-lg gap-2 shadow-lg">
-              <Icon name="graduation-cap" class="size-5" />
+              <Icon name="backpack" class="size-5" />
               Pendaftaran murid baru
             </a>
           )
@@ -64,4 +65,5 @@ const eyebrow = settings.tagline.trim() || school.name;
       </div>
     </div>
   </Container>
+  <Curve position="bottom" fill="fill-base-100" />
 </section>

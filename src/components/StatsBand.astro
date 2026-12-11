@@ -1,0 +1,72 @@
+---
+/*
+ * Pita foto bergelap dengan angka besar yang berhitung naik saat masuk layar (CSS .count-up).
+ * Angka akhir ada di HTML. Latar: foto (bergeser pelan) atau gradasi merek bila tidak ada foto.
+ */
+import { waveOffsets, type StatItem } from '../lib/home.ts';
+import type { MediaRef } from '../lib/schemas.ts';
+import Container from './Container.astro';
+import Curve from './Curve.astro';
+import Icon from './Icon.astro';
+import MediaImage from './MediaImage.astro';
+
+interface Props {
+  items: StatItem[];
+  media: MediaRef | null;
+  /** Warna bagian sebelum dan sesudah pita, untuk lengkung atas dan bawah. */
+  topFill: string;
+  bottomFill: string;
+}
+
+const { items, media, topFill, bottomFill } = Astro.props;
+const offsets = waveOffsets(items.length);
+const columns: Record<number, string> = { 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5' };
+// shortcut: angka ditulis tanpa pemisah ribuan agar sama dengan hitungan CSS counter(); bila ada sekolah
+// dengan 1000+ murid, ganti ke pemisah ribuan dan hitungan per digit.
+---
+
+<section
+  aria-labelledby="angka-judul"
+  class="parallax-scope on-dark relative isolate bg-neutral pt-24 pb-32 text-white sm:pt-32 sm:pb-40 lg:pt-40 lg:pb-52"
+>
+  <!-- Latar dalam wadah terpotong sendiri, agar bulatan ikon di lengkung bawah tidak ikut terpotong. -->
+  <div class="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+    {
+      media ? (
+        <div class="absolute inset-x-0 -inset-y-[10%]">
+          <MediaImage media={media} class="parallax size-full" sizes="100vw" />
+        </div>
+      ) : (
+        <div class="absolute inset-0 bg-linear-to-br from-primary via-neutral to-secondary" />
+      )
+    }
+    <div class="absolute inset-0 bg-neutral/80"></div>
+  </div>
+  <Curve position="top" fill={topFill} />
+
+  <Container class="relative">
+    <h2 id="angka-judul" class="reveal flex items-center justify-center gap-3 text-sm font-bold tracking-[0.14em] text-accent uppercase">
+      <span class="h-px w-8 bg-accent/60" aria-hidden="true"></span>
+      Sekolah kami dalam angka
+      <span class="h-px w-8 bg-accent/60" aria-hidden="true"></span>
+    </h2>
+    <ul class:list={['mt-12 grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 lg:mt-14', columns[items.length]]}>
+      {
+        items.map((item, index) => (
+          <li class:list={['flex flex-col items-center text-center max-sm:odd:last:col-span-2', offsets[index]]}>
+            <Icon name={item.icon} class="size-7 text-white/55" strokeWidth={1.5} />
+            <p class="mt-3 font-display text-5xl leading-none font-bold text-accent tabular-nums lg:text-6xl">
+              <span class="count-up inline-block" data-to={item.value}>
+                <span class="count-value">{item.value}</span>
+              </span>
+            </p>
+            <p class="mt-3 max-w-[12rem] text-[0.9375rem] leading-snug font-semibold text-white/85">{item.label}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </Container>
+
+  <Curve position="bottom" fill={bottomFill} />
+  <slot />
+</section>

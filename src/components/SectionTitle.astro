@@ -1,0 +1,31 @@
+---
+// Judul bagian di tengah: ikon garis kecil, judul serif dengan bagian beraksen, dan pengantar singkat.
+import { splitHighlight } from '../lib/home.ts';
+import Icon from './Icon.astro';
+import type { IconName } from './icons.ts';
+
+interface Props {
+  id: string;
+  title: string;
+  /** Bagian judul yang diberi warna aksen dan garis bawah. Harus persis ada di judul. */
+  highlight?: string | undefined;
+  intro?: string | undefined;
+  /** Ikon kecil di atas judul. Kosongkan bila bagian sudah dibuka ArcBadge. */
+  icon?: IconName | undefined;
+  align?: 'center' | 'start';
+  class?: string;
+}
+
+const { id, title, highlight, intro, icon, align = 'center', class: className } = Astro.props;
+const [before, accent, after] = splitHighlight(title, highlight);
+const center = align === 'center';
+---
+
+<div class:list={['reveal', center ? 'mx-auto max-w-3xl text-center' : 'max-w-xl', className]}>
+  {icon && <Icon name={icon} class:list={['size-11 text-warm sm:size-12', center && 'mx-auto']} strokeWidth={1.4} />}
+  <h2 id={id} class:list={['font-display text-display font-normal tracking-[-0.01em] text-base-content', icon && 'mt-4']}>
+    {before}{accent && <span class="accent-word">{accent}</span>}{after}
+  </h2>
+  {intro && <p class:list={['mt-4 text-lg leading-relaxed text-base-content/75', center && 'mx-auto max-w-xl']}>{intro}</p>}
+  <slot />
+</div>

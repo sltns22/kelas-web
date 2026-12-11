@@ -62,6 +62,16 @@ export const ICONS = {
   'refresh-cw':
     '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5"/>',
   compass: '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/>',
+  // Digambar sendiri untuk website sekolah, dengan gaya garis yang sama.
+  backpack:
+    '<path d="M6 21a2 2 0 0 1-2-2v-8a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v8a2 2 0 0 1-2 2z"/><path d="M9 5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M8 21v-5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5M10 17h4"/>',
+  kite: '<path d="M12 2 19 9l-7 8-7-8z"/><path d="M12 2v15M5 9h14"/><path d="M12 17c-1.5 1.2 1.5 2.3 0 3.5S10.5 22 12 22"/>',
+  quote:
+    '<path d="M4 11.5V8a2 2 0 0 1 2-2h2.5a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5.5M4 11.5c0 3.5 1.5 5.5 4 6.5M13.5 11.5V8a2 2 0 0 1 2-2H18a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3M13.5 11.5c0 3.5 1.5 5.5 4 6.5"/>',
+  pause: '<rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/>',
+  play: '<path d="M7 5.2v13.6a1 1 0 0 0 1.5.86l11.1-6.8a1 1 0 0 0 0-1.72L8.5 4.34A1 1 0 0 0 7 5.2z"/>',
+  'hands-heart':
+    '<path d="M12 9.5c-1-1.6-3.6-1.4-3.6.6 0 1.5 2 2.8 3.6 4 1.6-1.2 3.6-2.5 3.6-4 0-2-2.6-2.2-3.6-.6z"/><path d="M2 14l3.5 3.5c1 1 2.2 1.5 3.6 1.5H12M22 14l-3.5 3.5c-1 1-2.2 1.5-3.6 1.5H12M5 16V7.5a1.5 1.5 0 0 1 3 0V13M19 16V7.5a1.5 1.5 0 0 0-3 0V13"/>',
 } as const;
 
 export type IconName = keyof typeof ICONS;

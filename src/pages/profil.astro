@@ -22,11 +22,11 @@ const hasBody = page.body.trim() !== '';
 ---
 
 <Base site={site} title={page.title} description={firstParagraph(page.body, DESCRIPTION_LENGTH) || undefined}>
-  <PageHeader title={page.title} eyebrow={site.school.name} intro={site.settings.tagline || undefined}>
+  <PageHeader title={page.title} eyebrow={site.school.name} intro={site.settings.tagline || undefined} icon="school">
     <AboutTabs />
   </PageHeader>
 
-  <Container class="grid gap-12 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
+  <Container class="grid gap-12 pt-24 pb-16 sm:pt-28 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16 lg:pt-32 lg:pb-20">
     <article class="max-w-[65ch]">
       {hasBody ? <RichText body={page.body} /> : <EmptyState title="Profil sekolah belum diisi." />}
     </article>
@@ -34,7 +34,7 @@ const hasBody = page.body.trim() !== '';
     <aside class="grid content-start gap-5" aria-label="Sekilas">
       {
         principal && (
-          <div class="card overflow-hidden bg-base-100 shadow-sm ring-1 ring-base-300/70">
+          <div class="card overflow-hidden bg-base-100 shadow-soft ring-1 ring-base-300/40">
             <figure class="aspect-[4/3]">
               <MediaImage media={principal.photo} fallbackAlt={principal.name} class="size-full" icon="users" sizes="320px" />
             </figure>
@@ -70,7 +70,7 @@ const hasBody = page.body.trim() !== '';
       </div>
       {
         contact.address && (
-          <div class="card bg-base-100 shadow-sm ring-1 ring-base-300/70">
+          <div class="card bg-base-100 shadow-soft ring-1 ring-base-300/40">
             <div class="card-body gap-2 p-5">
               <h2 class="flex items-center gap-2 text-base font-bold">
                 <Icon name="map-pin" class="size-5 text-secondary" />

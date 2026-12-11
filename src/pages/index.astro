@@ -1,90 +1,88 @@
 ---
-import AchievementCard from '../components/AchievementCard.astro';
 import AlbumCard from '../components/AlbumCard.astro';
-import ContactList from '../components/ContactList.astro';
+import ArcBadge from '../components/ArcBadge.astro';
+import Badge from '../components/Badge.astro';
 import Container from '../components/Container.astro';
+import Curve from '../components/Curve.astro';
 import EmptyState from '../components/EmptyState.astro';
 import Hero from '../components/Hero.astro';
 import Icon from '../components/Icon.astro';
 import type { IconName } from '../components/icons.ts';
+import Marquee from '../components/Marquee.astro';
 import MediaImage from '../components/MediaImage.astro';
 import PostCard from '../components/PostCard.astro';
-import Section from '../components/Section.astro';
-import StaffCard from '../components/StaffCard.astro';
-import SunMotif from '../components/SunMotif.astro';
+import PrincipalQuote from '../components/PrincipalQuote.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import StatsBand from '../components/StatsBand.astro';
 import Base from '../layouts/Base.astro';
 import { config } from '../lib/config.ts';
+import { colorIndex, initials } from '../lib/format.ts';
+import { findPrincipal, marqueeItems, pickStats, ppdbCards, visionText, waveOffsets } from '../lib/home.ts';
 import { api, load } from '../lib/page.ts';
-import { firstParagraph, parseBlocks } from '../lib/richtext.ts';
+import { firstParagraph } from '../lib/richtext.ts';
 import { mediaPath, schoolJsonLd } from '../lib/seo.ts';
-import { contactOf, ppdbWhatsapp } from '../lib/site.ts';
+import { ppdbWhatsapp } from '../lib/site.ts';
 
 const HOME_POSTS = 4;
-const HOME_STAFF = 5;
-const ABOUT_LENGTH = 420;
-const ABOUT_POINTS = 3;
+const QUOTE_LENGTH = 360;
 const PPDB_LENGTH = 220;
+const VISION_LENGTH = 180;
+const TEAM_FACES = 4;
 
-const data = await load(Astro, () => Promise.all([api.home(), api.page('profil'), api.page('ppdb'), api.staff()]));
+const data = await load(Astro, () =>
+  Promise.all([api.home(), api.page('profil'), api.page('ppdb'), api.page('visi-misi'), api.staff()]),
+);
 if (data instanceof Response) return data;
-const [home, profil, ppdb, staff] = data;
+const [home, profil, ppdb, visiMisi, staff] = data;
 const { school, settings } = home;
 
-const contact = contactOf(settings, school.name);
 const posts = home.posts.slice(0, HOME_POSTS);
 const [featuredPost, ...otherPosts] = posts;
 const albums = home.albums;
-const principal = staff.find((person) => /kepala/i.test(person.position)) ?? staff[0];
-const team = staff.slice(0, HOME_STAFF);
-const aboutText = firstParagraph(profil.body, ABOUT_LENGTH);
-const aboutPoints = (parseBlocks(profil.body).find((block) => block.type === 'list')?.items ?? []).slice(0, ABOUT_POINTS);
-const ppdbText = firstParagraph(ppdb.body, PPDB_LENGTH);
+const mosaic = albums.length >= 3;
+const stats = pickStats(home.stats, settings.foundedYear, new Date());
+// Latar pita: foto album terbaru (bukan foto hero, agar tidak berulang), lalu foto hero, lalu gradasi merek.
+const albumCovers = albums.flatMap((album) => (album.cover ? [album.cover] : []));
+const bandMedia = albumCovers[0] ?? settings.heroMedia;
+const familyMedia = albumCovers[1] ?? settings.heroMedia ?? albumCovers[0] ?? null;
+const principal = findPrincipal(staff);
+const quote = firstParagraph(profil.body, QUOTE_LENGTH);
+const showQuote = principal !== undefined && quote !== '';
+const ppdbInfo = ppdbCards(ppdb.body, PPDB_LENGTH);
+const ppdbIntro = firstParagraph(ppdb.body, PPDB_LENGTH);
 const ppdbWa = ppdbWhatsapp(settings, school.name);
-const whatsappChannel = contact.channels.find((c) => c.icon === 'whatsapp') ?? contact.channels[0];
+const vision = visionText(visiMisi.body, VISION_LENGTH);
+const latestAchievement = home.achievements[0];
+const marquee = marqueeItems(albums, home.achievements);
 
-interface QuickItem {
+interface Feature {
   icon: IconName;
-  label: string;
-  value: string;
+  title: string;
+  text: string;
   href: string;
   cta: string;
-  external?: boolean;
-  tone: string;
 }
-const quick: QuickItem[] = [
-  {
-    icon: 'graduation-cap',
-    label: 'Pendaftaran murid baru',
-    value: settings.ppdbOpen ? 'Sedang dibuka' : 'Belum dibuka',
-    href: '/ppdb',
-    cta: settings.ppdbOpen ? 'Lihat syarat dan cara daftar' : 'Lihat info pendaftaran',
-    tone: 'bg-accent/45 text-accent-content',
-  },
+const features: Feature[] = [
+  { icon: 'school', title: 'Profil sekolah', text: 'Kenali suasana, sejarah, dan nilai yang kami jaga.', href: '/profil', cta: 'Selengkapnya' },
+  { icon: 'newspaper', title: 'Berita dan pengumuman', text: 'Kabar terbaru dan pengumuman resmi dari sekolah.', href: '/berita', cta: 'Selengkapnya' },
+  { icon: 'kite', title: 'Kegiatan', text: 'Kenangan belajar, bermain, dan berkarya murid.', href: '/kegiatan', cta: 'Lihat galeri' },
+  settings.ppdbOpen
+    ? { icon: 'backpack', title: 'Pendaftaran', text: 'Syarat dan cara mendaftarkan anak sebagai murid baru.', href: '/ppdb', cta: 'Lihat syarat' }
+    : { icon: 'log-in', title: 'Masuk aplikasi', text: 'Orang tua memantau absensi, nilai, dan jadwal anak.', href: config.appUrl, cta: 'Masuk' },
 ];
-if (contact.address) {
-  quick.push({
-    icon: 'map-pin',
-    label: 'Alamat sekolah',
-    value: contact.address,
-    href: contact.mapsUrl ?? '/kontak',
-    cta: contact.mapsUrl ? 'Buka di peta' : 'Lihat kontak',
-    external: contact.mapsUrl !== null,
-    tone: 'bg-secondary/12 text-secondary',
-  });
-}
-if (whatsappChannel) {
-  quick.push({
-    icon: whatsappChannel.icon,
-    label: 'Ada pertanyaan?',
-    value: `${whatsappChannel.label} ${whatsappChannel.value}`,
-    href: whatsappChannel.href,
-    cta: `Hubungi lewat ${whatsappChannel.label}`,
-    external: whatsappChannel.external,
-    tone: 'bg-primary/10 text-primary',
-  });
-}
-const quickCols = ['sm:grid-cols-1', 'sm:grid-cols-2', 'sm:grid-cols-3'][quick.length - 1];
-const mosaic = albums.length >= 3;
+const featureOffsets = waveOffsets(features.length);
+
+// Tiga kartu "keluarga sekolah" yang menimpa batas foto. Yang tidak punya data tidak tampil.
+const familyCards = [
+  staff.length > 0 && ('team' as const),
+  latestAchievement && ('achievement' as const),
+  vision && ('vision' as const),
+].filter((card): card is 'team' | 'achievement' | 'vision' => Boolean(card));
+const familyColumns: Record<number, string> = { 1: 'md:max-w-md md:mx-auto', 2: 'md:grid-cols-2 md:max-w-4xl md:mx-auto', 3: 'md:grid-cols-3' };
+const faces = staff.slice(0, TEAM_FACES);
+const FACE_TONES = ['bg-primary/15 text-primary', 'bg-secondary/15 text-secondary', 'bg-accent/50 text-accent-content', 'bg-warm/15 text-warm'];
+const familyCardClass =
+  'reveal relative flex h-full flex-col items-center rounded-box bg-base-100 px-6 pt-9 pb-8 text-center shadow-soft ring-1 ring-base-300/40 transition duration-200 motion-safe:hover:-translate-y-1.5 hover:shadow-lifted sm:px-8';
 ---
 
 <Base
@@ -97,274 +95,393 @@ const mosaic = albums.length >= 3;
 >
   <Hero site={home} />
 
-  <div class="relative z-10 -mt-12 sm:-mt-16">
+  <section aria-labelledby="jelajah-judul" class="relative z-10 -mt-14 pb-20 sm:-mt-20 lg:-mt-24 lg:pb-28">
+    <h2 id="jelajah-judul" class="sr-only">Jelajahi sekolah</h2>
     <Container>
-      <ul
-        class:list={[
-          'grid divide-y divide-base-300/70 overflow-hidden rounded-box bg-base-100 shadow-xl ring-1 ring-base-300/70 sm:divide-x sm:divide-y-0',
-          quickCols,
-        ]}
-        aria-label="Info singkat"
-      >
+      <ul class="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-8 lg:grid-cols-4">
         {
-          quick.map((item) => (
-            <li class="group relative flex gap-4 p-5 transition-colors duration-150 hover:bg-base-200/60 sm:p-6">
-              <span class:list={['grid size-12 shrink-0 place-items-center rounded-full', item.tone]}>
-                <Icon name={item.icon} class="size-6" />
+          features.map((feature, index) => (
+            <li class:list={['wave-in group relative flex flex-col items-center text-center', featureOffsets[index]]}>
+              <span class="grid size-24 place-items-center rounded-full bg-base-100 text-primary shadow-soft ring-1 ring-base-300/40 transition duration-300 group-hover:shadow-lifted group-has-[a:focus-visible]:ring-4 group-has-[a:focus-visible]:ring-primary motion-safe:group-hover:-translate-y-1.5 sm:size-32 lg:size-36">
+                <Icon name={feature.icon} class="size-10 sm:size-12 lg:size-14" strokeWidth={1.3} />
               </span>
-              <div class="min-w-0">
-                <p class="text-sm text-base-content/75">{item.label}</p>
-                <p class="mt-0.5 line-clamp-2 font-bold leading-snug">{item.value}</p>
+              <h3 class="mt-5 font-display text-xl leading-snug font-bold sm:text-2xl">
                 <a
-                  href={item.href}
-                  class="stretched-link mt-1.5 inline-flex items-center gap-1 text-sm font-bold text-primary"
-                  {...(item.external ? { rel: 'noopener noreferrer', target: '_blank' } : {})}
+                  href={feature.href}
+                  class="stretched-link focus-visible:outline-none"
+                  {...(feature.href.startsWith('http') ? { rel: 'noopener' } : {})}
                 >
-                  {item.cta}
-                  <Icon name="arrow-right" class="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  {feature.title}
                 </a>
-              </div>
+              </h3>
+              <p class="mt-2 max-w-[16rem] text-sm leading-relaxed text-base-content/75 sm:text-[0.9375rem]">{feature.text}</p>
+              <span class="mt-3 inline-flex items-center gap-1 text-sm font-bold text-warm" aria-hidden="true">
+                {feature.cta}
+                <Icon name="arrow-right" class="size-4 transition-transform duration-200 group-hover:translate-x-1" />
+              </span>
             </li>
           ))
         }
       </ul>
     </Container>
-  </div>
+  </section>
+
+  <section id="berita" aria-labelledby="berita-judul" class:list={['bg-base-100', stats.length > 0 ? 'pb-16 lg:pb-20' : 'pb-20 lg:pb-28']}>
+    <Container>
+      <SectionTitle
+        id="berita-judul"
+        icon="newspaper"
+        title="Kabar terbaru dari sekolah"
+        highlight="dari sekolah"
+        intro="Cerita kegiatan, prestasi, dan pengumuman resmi untuk orang tua dan warga."
+      />
+      <div class="mt-12">
+        {
+          featuredPost ? (
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div class="min-w-0 sm:col-span-2 lg:col-span-3">
+                <PostCard post={featuredPost} variant="featured" />
+              </div>
+              {otherPosts.map((post) => (
+                <PostCard post={post} />
+              ))}
+            </div>
+          ) : (
+            <EmptyState title="Belum ada berita." icon="newspaper" />
+          )
+        }
+      </div>
+      {
+        posts.length > 0 && (
+          <div class="mt-10 flex justify-center">
+            <a href="/berita" class="btn btn-outline btn-primary gap-2 rounded-full px-6">
+              Semua berita
+              <Icon name="arrow-right" class="size-4" />
+            </a>
+          </div>
+        )
+      }
+    </Container>
+  </section>
 
   {
-    (aboutText || principal) && (
-      <section aria-labelledby="tentang-judul" class="bg-base-100 py-16 sm:py-20 lg:py-24">
-        <Container class="grid items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-          <div>
-            <p class="mb-2 text-sm font-bold tracking-[0.08em] text-secondary uppercase">Tentang kami</p>
-            <h2 id="tentang-judul" class="text-display font-extrabold tracking-tight">
-              Mengenal {school.name}
-            </h2>
-            {aboutText && <p class="mt-5 text-lg leading-relaxed text-base-content/80">{aboutText}</p>}
-            {aboutPoints.length > 0 && (
-              <ul class="mt-6 grid gap-3">
-                {aboutPoints.map((point) => (
-                  <li class="flex gap-3">
-                    <span class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-secondary/15 text-secondary">
-                      <Icon name="check" class="size-4" strokeWidth={2.5} />
-                    </span>
-                    <span class="font-medium">{point}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-              <a href="/profil" class="btn btn-primary gap-2">
-                Profil lengkap
+    stats.length > 0 && (
+      <StatsBand items={stats} media={bandMedia} topFill="fill-base-100" bottomFill="fill-base-200">
+        <ArcBadge icon="kite" />
+      </StatsBand>
+    )
+  }
+
+  <section
+    id="kegiatan"
+    aria-labelledby="kegiatan-judul"
+    class:list={['relative bg-base-200 pb-28 sm:pb-32 lg:pb-44', stats.length > 0 ? 'pt-24 sm:pt-28 lg:pt-32' : 'pt-20 lg:pt-28']}
+  >
+    <Container>
+      <SectionTitle
+        id="kegiatan-judul"
+        icon={stats.length > 0 ? undefined : 'kite'}
+        title="Kenangan kegiatan bersama"
+        highlight="kegiatan"
+        intro="Momen belajar, bermain, dan berkarya murid-murid kami."
+      />
+      <div class="mt-12">
+        {
+          albums.length === 0 ? (
+            <EmptyState title="Belum ada album kegiatan." icon="images" />
+          ) : mosaic ? (
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-[repeat(2,minmax(15rem,auto))]">
+              {albums.map((album, index) => (
+                <AlbumCard album={album} variant="overlay" large={index === 0} class={index === 0 ? 'sm:col-span-2 lg:row-span-2' : ''} />
+              ))}
+            </div>
+          ) : (
+            <div class="grid gap-4 sm:grid-cols-2">
+              {albums.map((album) => (
+                <AlbumCard album={album} variant="overlay" large />
+              ))}
+            </div>
+          )
+        }
+      </div>
+      {
+        albums.length > 0 && (
+          <div class="mt-10 flex justify-center">
+            <a href="/kegiatan" class="btn btn-outline btn-primary gap-2 rounded-full px-6">
+              Semua kegiatan
+              <Icon name="arrow-right" class="size-4" />
+            </a>
+          </div>
+        )
+      }
+    </Container>
+    <Curve position="bottom" fill="fill-base-100" />
+  </section>
+
+  <section id="ppdb" aria-labelledby="ppdb-judul" class="relative isolate overflow-hidden bg-base-100 py-20 lg:py-28">
+    <div class="absolute top-10 -left-32 -z-10 size-96 rounded-full bg-accent/20 blur-3xl" aria-hidden="true"></div>
+    <Container
+      class:list={[
+        'grid items-center gap-10 lg:gap-8',
+        ppdbInfo.kind === 'lists' && settings.ppdbOpen ? 'lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]',
+      ]}
+    >
+      <SectionTitle id="ppdb-judul" align="start" icon="backpack" title="Pendaftaran murid baru" highlight="murid baru">
+        <p
+          class:list={[
+            'mt-5 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[0.9375rem] font-bold',
+            settings.ppdbOpen ? 'bg-success/12 text-success' : 'bg-base-200 text-base-content/80 ring-1 ring-base-300',
+          ]}
+        >
+          <Icon name={settings.ppdbOpen ? 'check-circle' : 'clock'} class="size-4" />
+          {settings.ppdbOpen ? 'Pendaftaran dibuka' : 'Belum dibuka'}
+        </p>
+        <p class="mt-5 text-lg leading-relaxed text-base-content/75">
+          {
+            settings.ppdbOpen
+              ? ppdbIntro || 'Pendaftaran murid baru sedang dibuka. Lihat syarat dan cara mendaftar.'
+              : 'Jadwal pendaftaran akan diumumkan di halaman pendaftaran dan di berita sekolah.'
+          }
+        </p>
+      </SectionTitle>
+
+      {
+        settings.ppdbOpen && ppdbInfo.kind === 'lists' ? (
+          ppdbInfo.cards.map((card, index) => {
+            const highlighted = index === 1;
+            return (
+              <article
+                class:list={[
+                  'reveal relative flex h-full flex-col rounded-box p-7 sm:p-9',
+                  highlighted
+                    ? 'on-dark bg-primary text-primary-content shadow-lifted lg:-my-8 lg:py-14'
+                    : 'bg-base-100 shadow-soft ring-1 ring-base-300/50',
+                ]}
+              >
+                {highlighted && (
+                  <span class="absolute -top-3.5 right-7 rounded-full bg-accent px-3 py-1 text-xs font-bold tracking-wide text-accent-content uppercase">
+                    Langkah berikutnya
+                  </span>
+                )}
+                <span
+                  class:list={[
+                    'grid size-14 place-items-center rounded-full',
+                    highlighted ? 'bg-white/12 text-accent' : 'bg-warm/10 text-warm',
+                  ]}
+                >
+                  <Icon name={index === 0 ? 'file-text' : 'school'} class="size-7" strokeWidth={1.5} />
+                </span>
+                <h3 class:list={['mt-5 font-display text-2xl font-bold', highlighted && 'text-white']}>{card.title}</h3>
+                <ul class="mt-4 grid gap-3">
+                  {card.items.map((item) => (
+                    <li class="flex gap-3 leading-relaxed">
+                      <Icon
+                        name="check"
+                        class:list={['mt-1 size-4.5 shrink-0', highlighted ? 'text-accent' : 'text-secondary']}
+                        strokeWidth={2.5}
+                      />
+                      <span class={highlighted ? 'text-primary-content/95' : 'text-base-content/85'}>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+                {card.more > 0 && (
+                  <p class:list={['mt-3 text-sm font-semibold', highlighted ? 'text-primary-content/80' : 'text-base-content/70']}>
+                    Dan {card.more} lagi di halaman pendaftaran.
+                  </p>
+                )}
+                <div class="mt-auto flex flex-col gap-3 pt-7 sm:flex-row lg:flex-col xl:flex-row">
+                  {highlighted ? (
+                    <>
+                      <a href="/ppdb" class="btn btn-accent gap-2">
+                        Info lengkap
+                        <Icon name="arrow-right" class="size-4" />
+                      </a>
+                      {ppdbWa && (
+                        <a href={ppdbWa} rel="noopener noreferrer" target="_blank" class="btn gap-2 border-white/50 bg-transparent text-white hover:bg-white/10">
+                          <Icon name="whatsapp" class="size-4" />
+                          Tanya WhatsApp
+                          <span class="sr-only">(membuka tab baru)</span>
+                        </a>
+                      )}
+                    </>
+                  ) : (
+                    <a href="/ppdb" class="btn btn-outline btn-primary gap-2">
+                      Lihat syarat lengkap
+                    </a>
+                  )}
+                </div>
+              </article>
+            );
+          })
+        ) : (
+          <article class="reveal on-dark relative flex flex-col overflow-hidden rounded-box bg-primary p-8 text-primary-content shadow-lifted sm:p-10">
+            <span class="grid size-14 place-items-center rounded-full bg-white/12 text-accent">
+              <Icon name={settings.ppdbOpen ? 'file-text' : 'clock'} class="size-7" strokeWidth={1.5} />
+            </span>
+            <h3 class="mt-5 font-display text-2xl font-bold text-white">
+              {settings.ppdbOpen ? 'Info pendaftaran' : 'Pendaftaran belum dibuka'}
+            </h3>
+            <p class="mt-3 text-lg leading-relaxed text-primary-content/90">
+              {settings.ppdbOpen
+                ? (ppdbInfo.kind === 'summary' && ppdbInfo.text) || 'Lihat syarat dan cara mendaftar di halaman pendaftaran.'
+                : 'Sementara menunggu, Bapak dan Ibu bisa bertanya lebih dulu kepada sekolah.'}
+            </p>
+            <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+              <a href="/ppdb" class="btn btn-accent gap-2">
+                {settings.ppdbOpen ? 'Lihat syarat dan cara daftar' : 'Lihat info pendaftaran'}
                 <Icon name="arrow-right" class="size-4" />
               </a>
-              <a href="/visi-misi" class="btn btn-ghost gap-2">
-                <Icon name="target" class="size-4" />
-                Visi dan misi
-              </a>
+              {ppdbWa && (
+                <a href={ppdbWa} rel="noopener noreferrer" target="_blank" class="btn gap-2 border-white/50 bg-transparent text-white hover:bg-white/10">
+                  <Icon name="whatsapp" class="size-4" />
+                  Tanya WhatsApp
+                  <span class="sr-only">(membuka tab baru)</span>
+                </a>
+              )}
             </div>
-          </div>
-          {principal && (
-            <figure class="relative mx-auto w-full max-w-md lg:mr-0">
-              <div class="absolute -top-5 -right-5 -z-0 size-40 rounded-full bg-accent/50 blur-2xl" aria-hidden="true" />
-              <div class="relative aspect-[4/5] overflow-hidden rounded-box bg-base-200 shadow-xl ring-1 ring-base-300/60">
-                <MediaImage media={principal.photo} fallbackAlt={principal.name} class="size-full" icon="users" sizes="(min-width: 1024px) 448px, 90vw" />
-              </div>
-              <figcaption class="relative -mt-14 ml-4 max-w-[85%] rounded-box bg-base-100 p-4 shadow-lg ring-1 ring-base-300/70 sm:ml-6 sm:p-5">
-                <p class="text-sm font-semibold text-secondary">{principal.position}</p>
-                <p class="text-lg leading-snug font-bold">{principal.name}</p>
-              </figcaption>
-            </figure>
+          </article>
+        )
+      }
+    </Container>
+  </section>
+
+  {
+    (familyCards.length > 0 || marquee.length > 0) && (
+      <section id="keluarga" aria-labelledby="keluarga-judul" class="relative bg-base-100 pt-4">
+        <Container class="relative z-10">
+          <SectionTitle
+            id="keluarga-judul"
+            icon="hands-heart"
+            title="Keluarga besar sekolah"
+            highlight="sekolah"
+            intro="Guru, murid, dan orang tua yang tumbuh bersama."
+          />
+          {familyCards.length > 0 && (
+            <ul class:list={['mt-12 grid gap-6 lg:gap-8', familyColumns[familyCards.length]]}>
+              {familyCards.map((card, index) => (
+                <li class:list={[familyCards.length === 3 && index === 1 && 'md:mt-10']}>
+                  {card === 'team' && (
+                    <article class={familyCardClass}>
+                      <ul class="flex -space-x-3" aria-hidden="true">
+                        {faces.map((person) => (
+                          <li class="size-14 overflow-hidden rounded-full bg-base-200 ring-4 ring-base-100">
+                            {person.photo ? (
+                              <MediaImage media={person.photo} class="size-full" sizes="56px" />
+                            ) : (
+                              <span
+                                class:list={[
+                                  'grid size-full place-items-center text-sm font-bold',
+                                  FACE_TONES[colorIndex(person.name, FACE_TONES.length)],
+                                ]}
+                              >
+                                {initials(person.name)}
+                              </span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                      <h3 class="mt-5 font-display text-2xl font-bold">
+                        <a href="/guru" class="stretched-link focus-visible:outline-none">
+                          Guru dan tenaga kependidikan
+                        </a>
+                      </h3>
+                      <p class="mt-3 leading-relaxed text-base-content/75">
+                        {staff.length} orang mendampingi anak-anak belajar, bermain, dan tumbuh setiap hari.
+                      </p>
+                      <span class="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-bold text-warm" aria-hidden="true">
+                        Kenali semua guru
+                        <Icon name="arrow-right" class="size-4" />
+                      </span>
+                    </article>
+                  )}
+                  {card === 'achievement' && latestAchievement && (
+                    <article class={familyCardClass}>
+                      <span class="grid size-14 place-items-center rounded-full bg-accent/45 text-accent-content">
+                        <Icon name="trophy" class="size-7" strokeWidth={1.5} />
+                      </span>
+                      <p class="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm font-semibold text-base-content/70">
+                        Prestasi terbaru
+                        <Badge level={latestAchievement.level} />
+                        <span>{latestAchievement.year}</span>
+                      </p>
+                      <h3 class="mt-2 font-display text-2xl leading-snug font-bold">
+                        <a href="/prestasi" class="stretched-link focus-visible:outline-none">
+                          {latestAchievement.title}
+                        </a>
+                      </h3>
+                      <span class="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-bold text-warm" aria-hidden="true">
+                        Semua prestasi
+                        <Icon name="arrow-right" class="size-4" />
+                      </span>
+                    </article>
+                  )}
+                  {card === 'vision' && (
+                    <article class={familyCardClass}>
+                      <span class="grid size-14 place-items-center rounded-full bg-secondary/12 text-secondary">
+                        <Icon name="target" class="size-7" strokeWidth={1.5} />
+                      </span>
+                      <h3 class="mt-5 font-display text-2xl font-bold">
+                        <a href="/visi-misi" class="stretched-link focus-visible:outline-none">
+                          Visi sekolah
+                        </a>
+                      </h3>
+                      <p class="mt-3 font-display text-lg leading-relaxed text-base-content/80 italic">{vision}</p>
+                      <span class="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-bold text-warm" aria-hidden="true">
+                        Visi dan misi
+                        <Icon name="arrow-right" class="size-4" />
+                      </span>
+                    </article>
+                  )}
+                </li>
+              ))}
+            </ul>
           )}
         </Container>
+
+        <div
+          class:list={[
+            'parallax-scope on-dark relative isolate bg-neutral pb-28 sm:pb-36 lg:pb-40',
+            familyCards.length > 0 ? '-mt-36 pt-52 sm:-mt-40 sm:pt-56 lg:-mt-44 lg:pt-60' : 'mt-12 pt-24',
+          ]}
+        >
+          <div class="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+            {familyMedia ? (
+              <div class="absolute inset-x-0 -inset-y-[10%]">
+                <MediaImage media={familyMedia} class="parallax size-full" sizes="100vw" />
+              </div>
+            ) : (
+              <div class="absolute inset-0 bg-linear-to-br from-secondary via-neutral to-primary" />
+            )}
+            <div class="absolute inset-0 bg-neutral/82" />
+          </div>
+          <Curve position="top" fill="fill-base-100" class="max-md:hidden" />
+          {marquee.length > 0 && <Marquee items={marquee} label="Kegiatan dan prestasi terbaru" />}
+          <Curve position="bottom" fill="fill-base-100" />
+          {showQuote && <ArcBadge icon="quote" />}
+        </div>
       </section>
     )
   }
 
-  <Section
-    id="berita"
-    tone="muted"
-    eyebrow="Kabar sekolah"
-    title="Berita dan pengumuman"
-    action={posts.length > 0 ? { href: '/berita', label: 'Semua berita' } : undefined}
-  >
-    {
-      featuredPost ? (
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          <div class="sm:col-span-2 lg:col-span-3">
-            <PostCard post={featuredPost} variant="featured" />
-          </div>
-          {otherPosts.map((post) => (
-            <PostCard post={post} />
-          ))}
-        </div>
-      ) : (
-        <EmptyState title="Belum ada berita." icon="newspaper" />
-      )
-    }
-  </Section>
-
-  <Section
-    id="kegiatan"
-    eyebrow="Kenangan kegiatan"
-    title="Kegiatan terbaru"
-    intro="Momen belajar, bermain, dan berkarya murid-murid kami."
-    action={albums.length > 0 ? { href: '/kegiatan', label: 'Semua kegiatan' } : undefined}
-  >
-    {
-      albums.length === 0 ? (
-        <EmptyState title="Belum ada album kegiatan." icon="images" />
-      ) : mosaic ? (
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-[repeat(2,minmax(15rem,auto))]">
-          {albums.map((album, index) => (
-            <AlbumCard
-              album={album}
-              variant="overlay"
-              large={index === 0}
-              class={index === 0 ? 'sm:col-span-2 lg:row-span-2' : ''}
-            />
-          ))}
-        </div>
-      ) : (
-        <div class="grid gap-4 sm:grid-cols-2">
-          {albums.map((album) => (
-            <AlbumCard album={album} variant="overlay" large />
-          ))}
-        </div>
-      )
-    }
-  </Section>
-
   {
-    home.achievements.length > 0 && (
-      <Section
-        id="prestasi"
-        tone="mint"
-        eyebrow="Kebanggaan bersama"
-        title="Prestasi terbaru"
-        action={{ href: '/prestasi', label: 'Semua prestasi' }}
-      >
-        <ul class="grid gap-5 md:grid-cols-3">
-          {home.achievements.map((achievement) => (
-            <AchievementCard achievement={achievement} />
-          ))}
-        </ul>
-      </Section>
-    )
-  }
-
-  {
-    team.length > 0 && (
-      <Section
-        id="guru"
-        eyebrow="Guru dan tenaga kependidikan"
-        title="Yang mendampingi anak-anak"
-        action={{ href: '/guru', label: 'Kenali semua guru' }}
-      >
-        <ul class="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-4 lg:grid-cols-5">
-          {team.map((person, index) => (
-            <StaffCard person={person} variant="compact" class={index === HOME_STAFF - 1 ? 'max-lg:hidden' : undefined} />
-          ))}
-        </ul>
-      </Section>
-    )
-  }
-
-  <section aria-labelledby="ppdb-judul" class="on-dark relative isolate overflow-hidden bg-primary text-primary-content">
-    <SunMotif class="absolute -top-20 -right-20 size-48 lg:top-1/2 lg:right-[6%] lg:size-[22rem] lg:-translate-y-1/2" />
-    <Container class="py-16 sm:py-20 lg:py-24">
-      <div class="max-w-xl xl:max-w-2xl">
-        <span class:list={['badge badge-lg gap-1.5 font-bold', settings.ppdbOpen ? 'badge-accent' : 'border-white/30 bg-white/10 text-white']}>
-          <Icon name={settings.ppdbOpen ? 'check-circle' : 'clock'} class="size-4" />
-          {settings.ppdbOpen ? 'Pendaftaran dibuka' : 'Belum dibuka'}
-        </span>
-        <h2 id="ppdb-judul" class="mt-4 text-display font-extrabold tracking-tight text-white">
-          {settings.ppdbOpen ? 'Ayo bergabung bersama kami' : 'Pendaftaran murid baru'}
-        </h2>
-        <p class="mt-4 text-lg leading-relaxed text-primary-content/90">
-          {
-            ppdbText ||
-              (settings.ppdbOpen
-                ? 'Pendaftaran murid baru sedang dibuka. Lihat syarat dan cara mendaftar.'
-                : 'Informasi pendaftaran akan diumumkan di sini. Silakan kembali lagi nanti.')
-          }
-        </p>
-      </div>
-      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-        <a href="/ppdb" class="btn btn-accent btn-lg gap-2">
-          <Icon name="file-text" class="size-5" />
-          {settings.ppdbOpen ? 'Lihat syarat dan cara daftar' : 'Lihat info pendaftaran'}
-        </a>
-        {
-          ppdbWa && (
-            <a
-              href={ppdbWa}
-              rel="noopener noreferrer"
-              target="_blank"
-              class="btn btn-lg btn-outline gap-2 border-white/60 text-white hover:border-white hover:bg-white hover:text-primary"
-            >
-              <Icon name="whatsapp" class="size-5" />
-              Tanya lewat WhatsApp
+    showQuote && principal && (
+      <section id="sambutan" aria-labelledby="sambutan-judul" class="bg-base-100 pt-24 pb-16 sm:pt-28 lg:pt-32 lg:pb-24">
+        <Container>
+          <SectionTitle
+            id="sambutan-judul"
+            icon={familyCards.length > 0 || marquee.length > 0 ? undefined : 'quote'}
+            title="Sambutan kepala sekolah"
+            highlight="kepala sekolah"
+          />
+          <PrincipalQuote person={principal} quote={quote} />
+          <div class="mt-10 flex justify-center">
+            <a href="/profil" class="btn btn-outline btn-primary gap-2 rounded-full px-6">
+              Baca profil sekolah
+              <Icon name="arrow-right" class="size-4" />
             </a>
-          )
-        }
-      </div>
-    </Container>
-  </section>
-
-  <Section id="kontak" tone="muted" eyebrow="Kunjungi kami" title="Kontak dan lokasi">
-    <div class="grid gap-6 lg:grid-cols-2">
-      {
-        contact.address || contact.channels.length > 0 ? (
-          <>
-            {contact.address && (
-              <div class="card bg-base-100 shadow-sm ring-1 ring-base-300/70">
-                <div class="card-body gap-4 p-6 sm:p-8">
-                  <span class="grid size-12 place-items-center rounded-full bg-secondary/12 text-secondary">
-                    <Icon name="map-pin" class="size-6" />
-                  </span>
-                  <h3 class="text-xl font-bold">Alamat</h3>
-                  <p class="text-lg leading-relaxed">{contact.address}</p>
-                  <div class="mt-auto flex flex-col gap-3 pt-2 sm:flex-row">
-                    {contact.mapsUrl && (
-                      <a href={contact.mapsUrl} rel="noopener noreferrer" target="_blank" class="btn btn-primary gap-2">
-                        <Icon name="map-pin" class="size-4" />
-                        Buka di peta
-                        <span class="sr-only">(membuka tab baru)</span>
-                      </a>
-                    )}
-                    <a href="/kontak" class="btn btn-ghost gap-2">
-                      Semua kontak
-                      <Icon name="arrow-right" class="size-4" />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            )}
-            {contact.channels.length > 0 && (
-              <div class="card bg-base-100 shadow-sm ring-1 ring-base-300/70">
-                <div class="card-body p-6 sm:p-8">
-                  <h3 class="text-xl font-bold">Hubungi sekolah</h3>
-                  <ContactList links={contact.channels} class="mt-2" />
-                </div>
-              </div>
-            )}
-          </>
-        ) : (
-          <EmptyState title="Informasi kontak belum diisi." class="lg:col-span-2" icon="phone" />
-        )
-      }
-      <div class="flex flex-col gap-5 rounded-box bg-neutral p-6 text-neutral-content sm:flex-row sm:items-center sm:p-8 lg:col-span-2 on-dark">
-        <img src="/logo-mark.svg" width="56" height="56" alt="" class="size-14 shrink-0" loading="lazy" decoding="async" />
-        <div class="flex-1">
-          <h3 class="text-xl font-bold text-white">Untuk orang tua dan wali murid</h3>
-          <p class="mt-1 text-neutral-content/80">Lihat absensi, nilai, jadwal, dan pengumuman kelas anak di aplikasi KELAS.</p>
-        </div>
-        <a href={config.appUrl} class="btn btn-accent gap-2">
-          <Icon name="log-in" class="size-4" />
-          Masuk aplikasi
-        </a>
-      </div>
-    </div>
-  </Section>
+          </div>
+        </Container>
+      </section>
+    )
+  }
 </Base>

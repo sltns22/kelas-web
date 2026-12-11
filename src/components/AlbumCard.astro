@@ -23,7 +23,7 @@ const count = `${album.photoCount} foto`;
   variant === 'overlay' ? (
     <article
       class:list={[
-        'reveal group relative isolate flex min-h-64 overflow-hidden rounded-box bg-neutral shadow-sm has-[a:focus-visible]:ring-4 has-[a:focus-visible]:ring-primary has-[a:focus-visible]:ring-offset-2',
+        'reveal group relative isolate flex min-h-64 overflow-hidden rounded-box bg-neutral shadow-soft has-[a:focus-visible]:ring-4 has-[a:focus-visible]:ring-primary has-[a:focus-visible]:ring-offset-2',
         large && 'sm:min-h-96',
         className,
       ]}
@@ -44,7 +44,7 @@ const count = `${album.photoCount} foto`;
           <Icon name="calendar" class="size-4" />
           {formatDate(album.eventDate)}
         </p>
-        <Heading class:list={['mt-1 font-bold leading-snug tracking-tight', large ? 'text-2xl sm:text-3xl' : 'text-xl']}>
+        <Heading class:list={['mt-1 font-display leading-snug font-bold', large ? 'text-2xl sm:text-[2rem]' : 'text-[1.375rem]']}>
           <a href={href} class="stretched-link focus-visible:outline-none">
             {album.title}
           </a>
@@ -55,7 +55,7 @@ const count = `${album.photoCount} foto`;
   ) : (
     <article
       class:list={[
-        'reveal group card relative overflow-hidden bg-base-100 shadow-sm ring-1 ring-base-300/70 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary',
+        'reveal group card relative h-full overflow-hidden bg-base-100 shadow-soft ring-1 ring-base-300/40 transition duration-200 motion-safe:hover:-translate-y-1.5 hover:shadow-lifted has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary',
         className,
       ]}
     >
@@ -76,7 +76,7 @@ const count = `${album.photoCount} foto`;
           <Icon name="calendar" class="size-4" />
           {formatDate(album.eventDate)}
         </p>
-        <Heading class="line-clamp-2 text-xl leading-snug font-bold tracking-tight">
+        <Heading class="line-clamp-2 font-display text-[1.375rem] leading-snug font-bold">
           <a href={href} class="stretched-link focus-visible:outline-none">
             {album.title}
           </a>
