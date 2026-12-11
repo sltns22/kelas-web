@@ -1,6 +1,6 @@
 // Tangkapan layar semua rute pada tiga lebar.
 // Pakai: node e2e/shots.mjs <folder-keluaran>
-// Env opsional: SHOTS_BASE (bawaan http://localhost:4321), SHOTS_ROUTES (dipisah koma), SHOTS_WIDTHS,
+// Env opsional: SHOTS_BASE (bawaan http://localhost:4321), SHOTS_ROUTES (dipisah koma), SHOTS_WIDTHS, SHOTS_REDUCED,
 // SHOTS_API (bawaan http://127.0.0.1:3000), SHOTS_SCHOOL (bawaan sd-negeri-demo), SHOTS_PREFIX.
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -27,7 +27,12 @@ await mkdir(outDir, { recursive: true });
 const browser = await chromium.launch({ channel: 'msedge' });
 try {
   for (const width of widths) {
-    const context = await browser.newContext({ viewport: viewportFor(width), deviceScaleFactor: 1 });
+    // SHOTS_REDUCED=1: gerakan dikurangi, supaya isi yang muncul saat digulir ikut terlihat di tangkapan satu halaman.
+    const context = await browser.newContext({
+      viewport: viewportFor(width),
+      deviceScaleFactor: 1,
+      reducedMotion: process.env.SHOTS_REDUCED ? 'reduce' : 'no-preference',
+    });
     const page = await context.newPage();
     for (const route of routes) {
       await page.goto(base + route, { waitUntil: 'load' });

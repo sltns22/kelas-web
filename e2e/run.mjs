@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { chromium } from 'playwright-core';
 import { loadAllImages, ROOT, sampleRoutes, startServer, STATIC_ROUTES, viewportFor, WIDTHS } from './lib.mjs';
+import { closedNoHero, startMockApi } from './mock-api.mjs';
 
 const API = process.env.E2E_API ?? 'http://127.0.0.1:3000';
 const SCHOOL = 'sd-negeri-demo';
@@ -56,7 +57,13 @@ const main = await startServer({ port: 4610, env: { LIST_PAGE_SIZE: '3', SITE_UR
 const down = await startServer({ port: 4611, env: { API_URL: 'http://127.0.0.1:9' } });
 const empty = await startServer({ port: 4612, env: { SCHOOL_SLUG: 'sd-lain' } });
 const unknown = await startServer({ port: 4613, env: { SCHOOL_SLUG: 'sekolah-tidak-ada' } });
-const servers = [main, down, empty, unknown];
+// PPDB ditutup dan tanpa foto hero, lewat API tiruan yang mengubah jawaban API asli (backend tidak diubah).
+const closedApi = await startMockApi({ port: 4698, upstream: API, transform: closedNoHero });
+const closed = await startServer({ port: 4614, env: { API_URL: closedApi.url } });
+// Nama dan judul sangat panjang (API tiruan): tata letak tidak boleh melebar.
+const longApi = await startMockApi({ port: 4697, upstream: API });
+const long = await startServer({ port: 4615, env: { API_URL: longApi.url } });
+const servers = [main, down, empty, unknown, closed, long];
 
 const routes = [...STATIC_ROUTES, '/berita?page=2', ...(await sampleRoutes(API, SCHOOL))];
 const albumRoute = routes.find((r) => r.startsWith('/kegiatan/'));
@@ -194,6 +201,84 @@ try {
     await context.close();
   }
 
+  // 4b. Beranda: kartu kepala halaman, pita angka, kartu PPDB, sambutan, pita berjalan, dan keadaan lain.
+  {
+    console.log('Komponen beranda');
+    const apiHome = await (await fetch(`${API}/api/public/schools/${SCHOOL}/home`)).json();
+    const apiStaff = await (await fetch(`${API}/api/public/schools/${SCHOOL}/staff`)).json();
+    const context = await browser.newContext({ viewport: viewportFor(1280) });
+    const { page } = await openPage(context, `${main.url}/`);
+
+    const chips = await page.locator('.header-chips a').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+    check(chips.length === 3, `kepala halaman: chip kontak ${chips.length}, harus 3 (telepon, WhatsApp, alamat)`);
+    check(chips[0]?.startsWith('tel:') && chips[1]?.startsWith('https://wa.me/') && chips[2]?.startsWith('https://maps'), `kepala halaman: urutan chip ${chips.join(', ')}`);
+    const quick = await page.locator('nav[aria-label="Tautan cepat"] a').evaluateAll((links) => links.map((a) => a.textContent.trim()));
+    check(quick.join('|') === 'Berita|Pengumuman|PPDB|Masuk aplikasi', `bilah info: tautan cepat ${quick.join('|')}`);
+    check(await page.locator('.header-chips').isVisible(), 'kepala halaman: chip kontak tidak terlihat di layar lebar');
+
+    const currentYear = Number(new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date()));
+    const s = apiHome.stats;
+    const years = apiHome.settings.foundedYear ? currentYear - apiHome.settings.foundedYear : 0;
+    const expected = [years, s.students, s.staff, s.achievements, s.albums].filter((n) => n > 0).map(String);
+    const shown = await page.locator('.count-up').evaluateAll((els) => els.map((el) => [el.dataset.to, el.textContent.trim()]));
+    check(JSON.stringify(shown.map(([to]) => to)) === JSON.stringify(expected), `pita angka: ${JSON.stringify(shown)}, harus ${expected.join(',')}`);
+    check(shown.every(([to, text]) => to === text), 'pita angka: teks HTML bukan angka akhir');
+    check((await page.locator('#angka-judul').textContent())?.includes('Sekolah kami dalam angka') ?? false, 'pita angka: judul');
+
+    const ppdbTitles = await page.locator('#ppdb article h3').allTextContents();
+    check(ppdbTitles.length === 2 && ppdbTitles[0] === 'Syarat' && ppdbTitles[1] === 'Cara mendaftar', `kartu PPDB: ${ppdbTitles.join(', ')}`);
+    check(await page.locator('#ppdb a[href^="https://wa.me/"]').count() >= 1, 'kartu PPDB: tanpa tombol WhatsApp');
+
+    const principal = apiStaff.find((p) => /kepala\s+sekolah/i.test(p.position));
+    check(principal && (await page.locator('#sambutan figcaption').textContent())?.includes(principal.name), 'sambutan: nama kepala sekolah');
+    const marqueeItems = await page.locator('.marquee-group:not(.marquee-copy) > li').count();
+    check(marqueeItems === apiHome.albums.length + apiHome.achievements.length, `pita berjalan: ${marqueeItems} butir`);
+    check((await page.locator('.marquee-copy').getAttribute('aria-hidden')) === 'true', 'pita berjalan: salinan tidak aria-hidden');
+    check((await page.locator('.marquee-toggle input[type="checkbox"]').getAttribute('aria-label')) === 'Jeda pita berjalan', 'pita berjalan: tombol jeda');
+    check((await page.locator('#keluarga article').count()) === 3, 'keluarga sekolah: harus 3 kartu (guru, prestasi, visi)');
+    const features = await page.locator('section[aria-labelledby="jelajah-judul"] h3').allTextContents();
+    check(features.length === 4 && features[3]?.trim() === 'Pendaftaran', `bulatan ikon: ${features.join(', ')}`);
+    await context.close();
+
+    // PPDB ditutup dan tanpa foto hero (API tiruan), pada dua lebar, dengan axe.
+    for (const width of [1280, 390]) {
+      const ctx = await browser.newContext({ viewport: viewportFor(width) });
+      const { page: closedPage, errors, response } = await openPage(ctx, `${closed.url}/`);
+      const where = `PPDB ditutup @${width}`;
+      check(response?.status() === 200, `${where}: status ${response?.status()}`);
+      check(errors.length === 0, `${where}: galat konsol ${errors.join(' | ')}`);
+      const body = await closedPage.locator('#ppdb').textContent();
+      check(body?.includes('Belum dibuka') && body.includes('Pendaftaran belum dibuka'), `${where}: keadaan belum dibuka`);
+      check((await closedPage.locator('#ppdb article').count()) === 1, `${where}: harus satu kartu disorot`);
+      const last = await closedPage.locator('section[aria-labelledby="jelajah-judul"] h3').last().textContent();
+      check(last?.trim() === 'Masuk aplikasi', `${where}: bulatan keempat ${last}`);
+      check((await closedPage.locator('#hero-judul').count()) === 1 && (await closedPage.locator('section[aria-labelledby="hero-judul"] img').count()) === 0, `${where}: hero masih memuat foto`);
+      check((await closedPage.locator('section[aria-labelledby="hero-judul"] a[href="/ppdb"]').count()) === 0, `${where}: hero masih mengajak mendaftar`);
+      const facts = await pageFacts(closedPage);
+      check(facts.scrollWidth <= facts.innerWidth, `${where}: galir horizontal`);
+      await closedPage.evaluate(AXE_SOURCE);
+      const result = await closedPage.evaluate(() =>
+        window.axe.run(document, { resultTypes: ['violations'], runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] }),
+      );
+      const serious = result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+      check(serious.length === 0, `${where}: axe ${serious.map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ')}`).join('; ')}`);
+      await ctx.close();
+    }
+
+    // Teks sangat panjang pada lebar HP dan layar lebar: tanpa galir horizontal.
+    for (const width of [390, 1280]) {
+      const ctx = await browser.newContext({ viewport: viewportFor(width) });
+      for (const path of ['/', '/berita', '/kegiatan', '/guru', '/prestasi', '/kontak', albumRoute]) {
+        const { page: longPage, errors } = await openPage(ctx, long.url + path);
+        const facts = await pageFacts(longPage);
+        check(errors.length === 0, `teks panjang ${path} @${width}: galat konsol ${errors.join(' | ')}`);
+        check(facts.scrollWidth <= facts.innerWidth, `teks panjang ${path} @${width}: galir ${facts.scrollWidth} > ${facts.innerWidth}`);
+        await longPage.close();
+      }
+      await ctx.close();
+    }
+  }
+
   // 5. 404 untuk slug tidak ada, parameter salah, dan gambar draf.
   console.log('404 dan konten draf');
   const draftMedia = draftMediaId();
@@ -281,6 +366,11 @@ try {
     const emptyHome = await (await fetch(`${empty.url}/`)).text();
     check(emptyHome.includes('Belum ada berita.'), 'sekolah kosong: tanpa keadaan kosong berita');
     check(!emptyHome.includes('href="tel:') && !emptyHome.includes('wa.me/62'), 'sekolah kosong: tautan kontak kosong tetap tampil');
+    // Sekolah kosong punya 1 murid aktif saja: kurang dari 3 angka, jadi pita angka tidak tampil.
+    check(!emptyHome.includes('angka-judul') && !emptyHome.includes('count-up'), 'sekolah kosong: pita angka tampil padahal angka kurang dari 3');
+    check(!emptyHome.includes('class="marquee') && !emptyHome.includes('id="sambutan"'), 'sekolah kosong: pita berjalan atau sambutan tampil tanpa data');
+    check(!emptyHome.includes('href="https://maps') && !emptyHome.includes('Alamat</span>'), 'sekolah kosong: chip alamat kosong tetap tampil');
+    check(emptyHome.includes('Belum dibuka'), 'sekolah kosong: PPDB harus "Belum dibuka"');
     await context.close();
   }
 
@@ -312,6 +402,8 @@ try {
 } finally {
   await browser.close();
   for (const server of servers) server.stop();
+  closedApi.stop();
+  longApi.stop();
 }
 
 console.log(`\n${steps} langkah, ${failures.length} gagal.`);

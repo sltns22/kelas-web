@@ -1,7 +1,8 @@
 // Uji gerakan website: npm run e2e:motion
 // Prasyarat: API dan website jalan (dev atau start). Memakai Microsoft Edge lewat playwright-core.
 // Yang diperiksa: gerakan hanya aktif bila pengunjung tidak meminta gerakan dikurangi, isi selalu
-// bisa terlihat, kepala halaman berbayang saat digulir, tidak ada pergeseran tata letak, dan tidak ada galir.
+// bisa terlihat, kepala halaman menyusut menjadi bilah lekat, angka berhitung tepat, pita berjalan bisa dijeda,
+// tidak ada pergeseran tata letak, dan tidak ada galir.
 import { chromium } from 'playwright-core';
 
 const BASE = process.env.E2E_BASE ?? 'http://localhost:4321';
@@ -47,12 +48,21 @@ async function scrollThrough(page) {
 // ---------- A. Pengunjung meminta gerakan dikurangi ----------
 {
   const { context, page } = await open({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }, '/');
-  const moving = await styleOf(page, '.enter, .reveal, .settle', ['animationName']);
-  check('gerakan dikurangi: tidak ada animasi pada .enter/.reveal/.settle', moving.length > 0 && moving.every((s) => s.animationName === 'none'), `${moving.length} elemen`);
-  const hidden = await styleOf(page, '.reveal, .enter', ['opacity']);
+  const SELECTORS = '.enter, .reveal, .settle, .wave-in, .parallax, .count-up, .marquee-track, .header-logo, .header-chips';
+  const moving = await styleOf(page, SELECTORS, ['animationName']);
+  check('gerakan dikurangi: tidak ada animasi (hero, gulir, gelombang, parallax, hitung, pita, kepala halaman)', moving.length > 10 && moving.every((s) => s.animationName === 'none'), `${moving.filter((s) => s.animationName !== 'none').length} bergerak dari ${moving.length}`);
+  const hidden = await styleOf(page, '.reveal, .enter, .wave-in', ['opacity']);
   check('gerakan dikurangi: semua isi langsung terlihat (opacity 1)', hidden.every((s) => s.opacity === '1'));
-  const header = await styleOf(page, '.site-header', ['viewTransitionName', 'animationName']);
-  check('gerakan dikurangi: tanpa transisi pindah halaman dan bayangan gulir', header[0]?.viewTransitionName === 'none' && header[0]?.animationName === 'none', JSON.stringify(header[0]));
+  const header = await styleOf(page, '.site-header', ['viewTransitionName', 'position']);
+  check('gerakan dikurangi: tanpa transisi pindah halaman, kepala halaman tidak menyusut', header[0]?.viewTransitionName === 'none' && header[0]?.position === 'relative', JSON.stringify(header[0]));
+  const counts = await page.evaluate(() => [...document.querySelectorAll('.count-up')].map((el) => ({ to: el.dataset.to, text: el.textContent.trim(), color: getComputedStyle(el.querySelector('.count-value')).color })));
+  check('gerakan dikurangi: angka langsung angka akhir dan terlihat', counts.length >= 3 && counts.every((c) => c.text === c.to && c.color !== 'rgba(0, 0, 0, 0)'), JSON.stringify(counts));
+  const marquee = await page.evaluate(() => ({
+    copy: getComputedStyle(document.querySelector('.marquee-copy')).display,
+    toggle: getComputedStyle(document.querySelector('.marquee-toggle')).display,
+    overflow: [...document.querySelectorAll('.marquee-group:not(.marquee-copy) > li')].some((li) => li.getBoundingClientRect().right > window.innerWidth),
+  }));
+  check('gerakan dikurangi: pita berjalan menjadi deretan diam tanpa salinan dan tombol jeda, semua butir terlihat', marquee.copy === 'none' && marquee.toggle === 'none' && !marquee.overflow, JSON.stringify(marquee));
   await context.close();
 }
 
@@ -71,14 +81,79 @@ async function scrollThrough(page) {
   });
   check('gerakan: isi di bawah layar belum tampil sebelum digulir', below !== null && below < 1, `opacity terkecil ${below}`);
 
-  const shadowTop = (await styleOf(page, '.site-header', ['boxShadow']))[0]?.boxShadow;
-  await page.evaluate(() => window.scrollTo(0, 400));
+  const waves = await styleOf(page, '.wave-in', ['animationName']);
+  check('gerakan: empat bulatan ikon masuk seperti gelombang', waves.length === 4 && waves.every((s) => s.animationName === 'rise'), JSON.stringify(waves));
+
+  // Kepala halaman: di atas, kartu utuh; setelah digulir, tinggal baris menu yang lekat di atas layar.
+  const headerState = () =>
+    page.evaluate(() => {
+      const nav = document.querySelector('nav[aria-label="Menu utama"]').getBoundingClientRect();
+      return {
+        navTop: Math.round(nav.top),
+        logo: getComputedStyle(document.querySelector('.header-logo')).transform,
+        chips: Number(getComputedStyle(document.querySelector('.header-chips')).opacity),
+      };
+    });
+  const atTop = await headerState();
+  await page.evaluate(() => window.scrollTo(0, 1200));
   await page.waitForTimeout(300);
-  const shadowScrolled = (await styleOf(page, '.site-header', ['boxShadow']))[0]?.boxShadow;
-  const flat = (shadow) => shadow === 'none' || shadow?.endsWith('0px 0px 0px 0px');
-  check('gerakan: kepala halaman berbayang setelah digulir', flat(shadowTop) && !flat(shadowScrolled), `${shadowTop} -> ${shadowScrolled}`);
+  const scrolled = await headerState();
+  const unmoved = (t) => t === 'none' || t === 'matrix(1, 0, 0, 1, 0, 0)';
+  check('gerakan: kepala halaman utuh di atas (logo di tempat, chip kontak terlihat)', unmoved(atTop.logo) && atTop.chips === 1, JSON.stringify(atTop));
+  check(
+    'gerakan: setelah digulir menu tetap terlihat di atas layar, logo pindah ke baris menu, chip kontak memudar',
+    scrolled.navTop >= 0 && scrolled.navTop < 64 && !unmoved(scrolled.logo) && scrolled.chips === 0,
+    JSON.stringify(scrolled),
+  );
   const vt = (await styleOf(page, '.site-header', ['viewTransitionName']))[0]?.viewTransitionName;
   check('gerakan: kepala halaman tetap diam saat pindah halaman', vt === 'site-header', vt);
+
+  // Angka berhitung naik: 0 sebelum terlihat, angka akhir setelah utuh di layar. Teks HTML selalu angka akhir.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(200);
+  const before = await page.evaluate(() => [...document.querySelectorAll('.count-up')].map((el) => getComputedStyle(el).getPropertyValue('--num')));
+  check('gerakan: angka belum berhitung sebelum pita terlihat', before.length >= 3 && before.every((n) => n === '0'), JSON.stringify(before));
+  await page.locator('#angka-judul').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.waitForTimeout(300);
+  const after = await page.evaluate(() =>
+    [...document.querySelectorAll('.count-up')].map((el) => ({ to: el.dataset.to, num: getComputedStyle(el).getPropertyValue('--num'), text: el.textContent.trim() })),
+  );
+  check('gerakan: hitung naik berakhir tepat pada angka sebenarnya', after.every((c) => c.num === c.to && c.text === c.to), JSON.stringify(after));
+
+  // Parallax: foto latar pita bergeser saat pita digulir, tanpa mengubah tata letak.
+  const parallaxAt = () => page.evaluate(() => getComputedStyle(document.querySelector('.parallax')).transform);
+  const p1 = await parallaxAt();
+  await page.evaluate(() => window.scrollBy(0, 300));
+  await page.waitForTimeout(200);
+  const p2 = await parallaxAt();
+  check('gerakan: foto latar pita bergeser pelan saat digulir', p1 !== p2 && p1 !== 'none', `${p1} -> ${p2}`);
+
+  // Pita berjalan: bergerak, berhenti saat disorot, bisa dijeda dengan tombol (juga dengan papan ketik).
+  const marquee = page.locator('.marquee');
+  await marquee.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.mouse.move(2, 2);
+  await page.waitForTimeout(200);
+  const playState = () => page.evaluate(() => getComputedStyle(document.querySelector('.marquee-track')).animationPlayState);
+  const track = await page.evaluate(() => getComputedStyle(document.querySelector('.marquee-track')).animationName);
+  check('pita berjalan: bergerak', track === 'marquee' && (await playState()) === 'running', `${track} ${await playState()}`);
+  // Pita bergerak, jadi tidak "stabil" bagi hover(); arahkan tetikus ke tengah pita secara langsung.
+  const box = await page.locator('.marquee-track').boundingBox();
+  await page.mouse.move(640, box.y + box.height / 2);
+  check('pita berjalan: berhenti saat disorot', (await playState()) === 'paused');
+  await page.mouse.move(2, 2);
+  const toggle = page.locator('.marquee-toggle input');
+  await toggle.focus();
+  check('pita berjalan: berhenti saat tombol jeda difokus', (await playState()) === 'paused');
+  await page.keyboard.press('Space');
+  await page.locator('body').focus();
+  await page.evaluate(() => document.activeElement?.blur());
+  check('pita berjalan: tetap berhenti setelah dijeda dengan papan ketik', (await toggle.isChecked()) && (await playState()) === 'paused');
+  await page.locator('.marquee-toggle').click();
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.mouse.move(2, 2);
+  check('pita berjalan: berjalan lagi setelah tombol ditekan ulang', !(await toggle.isChecked()) && (await playState()) === 'running');
+  const copy = await page.evaluate(() => document.querySelector('.marquee-copy')?.getAttribute('aria-hidden'));
+  check('pita berjalan: salinan kedua tersembunyi dari pembaca layar', copy === 'true', copy);
 
   await scrollThrough(page);
   const remaining = await styleOf(page, '.reveal', ['opacity']);
@@ -111,6 +186,11 @@ for (const [label, viewport] of [['1280', { width: 1280, height: 800 }], ['390',
   await page.waitForTimeout(300);
   const opacity = await page.evaluate(() => getComputedStyle(document.querySelector('details[data-menu][open] > div')).opacity);
   check('menu HP: panel terlihat penuh setelah gerakan', opacity === '1', opacity);
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => window.scrollTo(0, 1500));
+  await page.waitForTimeout(150);
+  const cardTop = await page.evaluate(() => Math.round(document.querySelector('.header-card').getBoundingClientRect().top));
+  check('HP: kartu kepala halaman tetap melayang di atas layar saat digulir', cardTop === 8, `top ${cardTop}`);
   await context.close();
 }
 

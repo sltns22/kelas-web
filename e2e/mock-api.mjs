@@ -22,7 +22,20 @@ function stretch(value, key) {
   return out;
 }
 
-export function startMockApi({ port, upstream }) {
+/** PPDB ditutup dan tanpa foto hero: keadaan lain dari data yang sama, tanpa mengubah backend. */
+export function closedNoHero(value) {
+  if (Array.isArray(value)) return value.map(closedNoHero);
+  if (value === null || typeof value !== 'object') return value;
+  const out = {};
+  for (const [k, v] of Object.entries(value)) {
+    if (k === 'settings' && v && typeof v === 'object') out[k] = { ...v, ppdbOpen: false, heroMedia: null };
+    else out[k] = closedNoHero(v);
+  }
+  return out;
+}
+
+/** transform: pengubah jawaban JSON. Bawaan: memperpanjang teks (stretch). */
+export function startMockApi({ port, upstream, transform }) {
   const server = createServer(async (req, res) => {
     const response = await fetch(upstream + req.url);
     const type = response.headers.get('content-type') ?? '';
@@ -32,7 +45,8 @@ export function startMockApi({ port, upstream }) {
       return;
     }
     const isPage = /\/pages\//.test(req.url ?? '');
-    const body = stretch(await response.json(), isPage ? 'page' : undefined);
+    const json = await response.json();
+    const body = transform ? transform(json) : stretch(json, isPage ? 'page' : undefined);
     res.writeHead(response.status, { 'content-type': 'application/json' });
     res.end(JSON.stringify(body));
   });
