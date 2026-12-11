@@ -35,13 +35,13 @@ const groups = [
   },
 ];
 const linkClass =
-  'inline-flex min-h-11 items-center py-1 text-neutral-content/85 transition-colors duration-150 hover:text-white hover:underline underline-offset-4 md:min-h-9';
+  'inline-flex min-h-11 items-center py-1 leading-snug text-neutral-content/85 transition-colors duration-150 hover:text-white hover:underline underline-offset-4 lg:min-h-9';
 ---
 
 <footer class="no-print on-dark bg-neutral text-neutral-content">
   <Container class="py-14 lg:py-16">
-    <div class="footer gap-x-12 gap-y-10 md:footer-horizontal">
-      <aside class="max-w-sm">
+    <div class="grid grid-cols-2 gap-x-6 gap-y-10 text-[0.9375rem] lg:grid-cols-[1.5fr_1fr_1fr_1.3fr] lg:gap-x-10">
+      <aside class="col-span-2 max-w-sm lg:col-span-1">
         <a href="/" class="flex items-center gap-3 rounded-field">
           <img src="/logo-mark.svg" width="44" height="44" alt="" class="size-11" />
           <span class="leading-tight">
@@ -96,7 +96,7 @@ const linkClass =
         ))
       }
 
-      <nav aria-label="Hubungi">
+      <nav aria-label="Hubungi" class="col-span-2 lg:col-span-1">
         <h2 class="footer-title text-neutral-content/70 opacity-100">Hubungi</h2>
         <ul class="grid gap-0.5">
           {

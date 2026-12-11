@@ -81,7 +81,7 @@ const description = post.excerpt || truncate(plainText(post.body), DESCRIPTION_L
       </Container>
     </header>
 
-    <Container class="-mt-20 max-w-5xl sm:-mt-28">
+    <Container class="relative z-10 -mt-20 max-w-5xl sm:-mt-28">
       <figure class="overflow-hidden rounded-box bg-base-300 shadow-xl">
         <MediaImage
           media={post.cover}
@@ -95,7 +95,7 @@ const description = post.excerpt || truncate(plainText(post.body), DESCRIPTION_L
     </Container>
 
     <Container size="narrow" class="py-12 sm:py-16">
-      <div class="mx-auto max-w-[65ch]">
+      <div class="max-w-[65ch]">
         {post.body.trim() ? <RichText body={post.body} /> : <p class="text-lg text-base-content/75">{post.excerpt}</p>}
         <div class="mt-12">
           <ShareBar title={post.title} url={url} />

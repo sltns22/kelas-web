@@ -1,0 +1,16 @@
+---
+// Hiasan "mentari": lingkaran kuning dengan cincin putus-putus. Dipakai pada bidang biru.
+// "rings": hanya cincin, untuk tempat yang bertumpuk dengan teks atau tombol kuning.
+interface Props {
+  class?: string;
+  rings?: boolean;
+}
+
+const { class: className, rings = false } = Astro.props;
+---
+
+<svg class:list={['pointer-events-none -z-10', className]} viewBox="0 0 200 200" fill="none" aria-hidden="true" focusable="false">
+  {rings ? <circle cx="100" cy="100" r="40" class="stroke-accent/50" stroke-width="2" /> : <circle cx="100" cy="100" r="40" class="fill-accent" />}
+  <circle cx="100" cy="100" r="62" class="stroke-accent/70" stroke-width="2.5" stroke-dasharray="1 9" stroke-linecap="round"></circle>
+  <circle cx="100" cy="100" r="86" class="stroke-white/15" stroke-width="1.5"></circle>
+</svg>

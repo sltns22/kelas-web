@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import type { Settings } from './schemas.ts';
-import { contactOf, isActive, levelName, pageWindow } from './site.ts';
+import { contactOf, isActive, levelName, pageWindow, readableUrl } from './site.ts';
 
 const empty: Settings = {
   tagline: '',
@@ -60,6 +60,11 @@ describe('navigasi', () => {
     assert.ok(!isActive('/beritaku', '/berita'));
     assert.ok(isActive('/', '/'));
     assert.ok(!isActive('/guru', '/'));
+  });
+
+  test('alamat media sosial yang mudah dibaca', () => {
+    assert.equal(readableUrl('https://www.instagram.com/sdn/'), 'instagram.com/sdn');
+    assert.equal(readableUrl('https://facebook.com'), 'facebook.com');
   });
 
   test('nama jenjang', () => {

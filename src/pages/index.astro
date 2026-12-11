@@ -11,6 +11,7 @@ import MediaImage from '../components/MediaImage.astro';
 import PostCard from '../components/PostCard.astro';
 import Section from '../components/Section.astro';
 import StaffCard from '../components/StaffCard.astro';
+import SunMotif from '../components/SunMotif.astro';
 import Base from '../layouts/Base.astro';
 import { config } from '../lib/config.ts';
 import { api, load } from '../lib/page.ts';
@@ -270,18 +271,9 @@ const mosaic = albums.length >= 3;
   }
 
   <section aria-labelledby="ppdb-judul" class="on-dark relative isolate overflow-hidden bg-primary text-primary-content">
-    <svg
-      class="absolute top-1/2 -right-40 -z-10 size-[36rem] -translate-y-1/2 text-accent/25 sm:-right-24"
-      viewBox="0 0 200 200"
-      fill="none"
-      aria-hidden="true"
-    >
-      <circle cx="100" cy="100" r="44" fill="currentColor"></circle>
-      <circle cx="100" cy="100" r="68" stroke="currentColor" stroke-width="2.5" stroke-dasharray="2 9" stroke-linecap="round"></circle>
-      <circle cx="100" cy="100" r="94" stroke="currentColor" stroke-width="1.5"></circle>
-    </svg>
-    <Container class="grid gap-8 py-16 sm:py-20 lg:grid-cols-[1.5fr_1fr] lg:items-center">
-      <div class="max-w-2xl">
+    <SunMotif class="absolute -top-20 -right-20 size-48 lg:top-1/2 lg:right-[6%] lg:size-[22rem] lg:-translate-y-1/2" />
+    <Container class="py-16 sm:py-20 lg:py-24">
+      <div class="max-w-xl xl:max-w-2xl">
         <span class:list={['badge badge-lg gap-1.5 font-bold', settings.ppdbOpen ? 'badge-accent' : 'border-white/30 bg-white/10 text-white']}>
           <Icon name={settings.ppdbOpen ? 'check-circle' : 'clock'} class="size-4" />
           {settings.ppdbOpen ? 'Pendaftaran dibuka' : 'Belum dibuka'}
@@ -298,8 +290,8 @@ const mosaic = albums.length >= 3;
           }
         </p>
       </div>
-      <div class="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-end">
-        <a href="/ppdb" class="btn btn-accent btn-lg gap-2 lg:min-w-72">
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <a href="/ppdb" class="btn btn-accent btn-lg gap-2">
           <Icon name="file-text" class="size-5" />
           {settings.ppdbOpen ? 'Lihat syarat dan cara daftar' : 'Lihat info pendaftaran'}
         </a>
@@ -309,7 +301,7 @@ const mosaic = albums.length >= 3;
               href={ppdbWa}
               rel="noopener noreferrer"
               target="_blank"
-              class="btn btn-lg btn-outline gap-2 border-white/60 text-white hover:border-white hover:bg-white hover:text-primary lg:min-w-72"
+              class="btn btn-lg btn-outline gap-2 border-white/60 text-white hover:border-white hover:bg-white hover:text-primary"
             >
               <Icon name="whatsapp" class="size-5" />
               Tanya lewat WhatsApp

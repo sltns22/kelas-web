@@ -5,6 +5,7 @@ import EmptyState from '../components/EmptyState.astro';
 import Icon from '../components/Icon.astro';
 import PageHeader from '../components/PageHeader.astro';
 import RichText from '../components/RichText.astro';
+import SunMotif from '../components/SunMotif.astro';
 import Base from '../layouts/Base.astro';
 import { api, load } from '../lib/page.ts';
 import { parseBlocks, plainText, truncate } from '../lib/richtext.ts';
@@ -46,10 +47,7 @@ const misiItems = designed && misi.type === 'list' ? misi.items : [];
         <div class="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
           <section aria-labelledby="visi-judul">
             <div class="on-dark relative isolate h-full overflow-hidden rounded-box bg-primary p-7 text-primary-content shadow-lg sm:p-10">
-              <svg class="absolute -right-16 -bottom-16 -z-10 size-64 text-accent/30" viewBox="0 0 200 200" fill="none" aria-hidden="true">
-                <circle cx="100" cy="100" r="50" fill="currentColor" />
-                <circle cx="100" cy="100" r="80" stroke="currentColor" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" />
-              </svg>
+              <SunMotif class="absolute -top-16 -right-16 size-48" />
               <span class="grid size-12 place-items-center rounded-full bg-accent text-accent-content">
                 <Icon name="target" class="size-6" />
               </span>

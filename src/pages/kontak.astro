@@ -24,7 +24,7 @@ const hasAny = contact.address !== '' || contact.channels.length > 0 || contact.
       !hasAny ? (
         <EmptyState title="Informasi kontak belum diisi." icon="phone" />
       ) : (
-        <div class="grid gap-6 lg:grid-cols-2">
+        <div class="grid items-start gap-6 lg:grid-cols-2">
           {contact.address && (
             <section aria-labelledby="alamat-judul" class="card overflow-hidden bg-base-100 shadow-sm ring-1 ring-base-300/70">
               <div class="relative isolate grid h-40 place-items-center overflow-hidden bg-secondary/10 sm:h-48" aria-hidden="true">

@@ -4,6 +4,7 @@ import type { SiteInfo } from '../lib/schemas.ts';
 import Container from './Container.astro';
 import Icon from './Icon.astro';
 import MediaImage from './MediaImage.astro';
+import SunMotif from './SunMotif.astro';
 
 interface Props {
   site: SiteInfo;
@@ -21,11 +22,7 @@ const eyebrow = settings.tagline.trim() || school.name;
       <MediaImage media={settings.heroMedia} class="absolute inset-0 -z-20 size-full" priority sizes="100vw" />
     ) : (
       <div class="absolute inset-0 -z-20 bg-linear-to-br from-primary via-primary to-secondary" aria-hidden="true">
-        <svg class="absolute -top-24 -right-24 size-[34rem] text-accent/30 sm:size-[44rem]" viewBox="0 0 200 200" fill="none" aria-hidden="true">
-          <circle cx="100" cy="100" r="46" fill="currentColor" />
-          <circle cx="100" cy="100" r="70" stroke="currentColor" stroke-width="2" stroke-dasharray="2 10" />
-          <circle cx="100" cy="100" r="96" stroke="currentColor" stroke-width="1.5" />
-        </svg>
+        <SunMotif class="absolute -top-20 -right-24 size-[26rem] sm:size-[36rem]" />
       </div>
     )
   }

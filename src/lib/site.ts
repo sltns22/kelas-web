@@ -59,6 +59,12 @@ export interface Contact {
 
 const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
 
+/** "https://www.instagram.com/sdn/" -> "instagram.com/sdn": cukup untuk dikenali tanpa skema. */
+export function readableUrl(href: string): string {
+  const url = new URL(href);
+  return `${url.hostname.replace(/^www\./, '')}${url.pathname.replace(/\/+$/, '')}`;
+}
+
 /** Semua cara menghubungi sekolah yang terisi dan aman ditautkan. Yang kosong tidak ikut. */
 export function contactOf(settings: Settings, schoolName: string): Contact {
   const channels: ContactLink[] = [];
@@ -78,7 +84,7 @@ export function contactOf(settings: Settings, schoolName: string): Contact {
   ];
   const socials = socialSources.flatMap(([label, url, icon]) => {
     const href = safeHttpUrl(url);
-    return href ? [{ label, value: label, href, icon, external: true }] : [];
+    return href ? [{ label, value: readableUrl(href), href, icon, external: true }] : [];
   });
 
   return { address: settings.address.trim(), mapsUrl: safeHttpUrl(settings.mapsUrl), channels, socials, whatsappHref };
